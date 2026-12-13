@@ -14,7 +14,7 @@
         "@iobroker/gui-components": "^10.4.10",
         "@iobroker/types-vis-2": "~2.20.6",
         "@iobroker/vis-2-widgets-react-dev": "^4.0.4",
-        "@module-federation/vite": "^1.23.10",
+        "@module-federation/vite": "^1.25.3",
         "@mui/icons-material": "^9.6.0",
         "@mui/material": "^9.5.0",
         "@mui/system": "^9.5.0",
