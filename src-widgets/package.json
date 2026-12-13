@@ -5,7 +5,7 @@
     "type": "module",
     "dependencies": {
         "echarts": "^6.1.0",
-        "echarts-for-react": "^3.0.6",
+        "echarts-for-react": "^3.1.0",
         "moment": "^2.31.0"
     },
     "devDependencies": {
