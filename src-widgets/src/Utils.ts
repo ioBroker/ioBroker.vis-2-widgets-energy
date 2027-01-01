@@ -39,27 +39,78 @@ export function getFromToTime(timeStart: number | Date | null | undefined, timeI
     return { from, to };
 }
 
+/** One hour in milliseconds */
+const HOUR_MS = 3_600_000;
+
 /**
- * Number of buckets a period is split into by the consumption chart
+ * The borders of the bars of a period: hours of a day, days of a week or a month, months of a year.
+ *
+ * They are taken from the calendar and not from an equal division of the period. The months of a year do not
+ * have the same length: with twelve equal parts the second bar started on January 31st, was labelled "Jan"
+ * again and counted some days of March as February. The same goes for the switch of the daylight saving time,
+ * where a day has 23 or 25 hours and every later bar would be an hour off.
  *
  * @param interval - the selected period
- * @param from - first moment of the period, needed for the length of a month
- * @returns 24 for a day, 7 for a week, 28..31 for a month, 12 for a year
+ * @param from - first moment of the period, see `getFromToTime()`
+ * @returns The start of every bar, and as the last entry the end of the last bar (exclusive)
  */
-export function getIntervalSteps(interval: string, from: Date): number {
+export function getIntervalBorders(interval: string, from: Date): number[] {
+    const year = from.getFullYear();
+    const month = from.getMonth();
+    const day = from.getDate();
+    const borders: number[] = [];
+
     if (interval === 'year') {
-        return 12;
+        for (let i = 0; i <= 12; i++) {
+            borders.push(new Date(year, i, 1).getTime());
+        }
+        return borders;
+    }
+
+    if (interval === 'week' || interval === 'month') {
+        // `new Date(year, month + 1, 0)` is the last day of `month` (months are 0-based, day 0 is
+        // "the day before the first")
+        const days = interval === 'week' ? 7 : new Date(year, month + 1, 0).getDate();
+        for (let i = 0; i <= days; i++) {
+            borders.push(new Date(year, month, day + i).getTime());
+        }
+        return borders;
+    }
+
+    // Real hours, so the day of the switch gets 23 or 25 bars
+    const end = new Date(year, month, day + 1).getTime();
+    for (let ts = from.getTime(); ts < end; ts += HOUR_MS) {
+        borders.push(ts);
+    }
+    borders.push(end);
+    return borders;
+}
+
+/**
+ * Label of a bar on the x-axis
+ *
+ * The names of the months and of the days come from the browser in the language of vis-2. `moment` cannot be
+ * relied on here: its language is a setting of the whole instance, and the one this widget gets may still be
+ * at English.
+ *
+ * @param ts - start of the bar
+ * @param interval - the shown period
+ * @param lang - language of vis-2
+ * @returns E.g. `14:00`, `Mo`, `24.12` or `Mai`
+ */
+export function formatIntervalLabel(ts: number, interval: string, lang: string): string {
+    const date = new Date(ts);
+    const pad = (n: number): string => n.toString().padStart(2, '0');
+    if (interval === 'year') {
+        return date.toLocaleDateString(lang, { month: 'short' });
     }
     if (interval === 'week') {
-        return 7;
+        return date.toLocaleDateString(lang, { weekday: 'short' });
     }
     if (interval === 'month') {
-        // `new Date(year, month + 1, 0)` is the last day of `month` (months are 0-based, day 0 is
-        // "the day before the first"). Without the `+ 1` this returned the length of the PREVIOUS
-        // month, so every February was drawn with 31 buckets and every March with 28.
-        return new Date(from.getFullYear(), from.getMonth() + 1, 0).getDate();
+        return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}`;
     }
-    return 24;
+    return `${pad(date.getHours())}:00`;
 }
 
 /**
@@ -133,6 +184,19 @@ export function formatNumber(value: number | null | undefined, decimals = 1): st
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
     });
+}
+
+/**
+ * Format the number of an axis label with as many decimals as it needs
+ *
+ * The steps of an axis follow the values. Rounded to whole numbers, an axis up to 0.6 kWh showed the same
+ * number several times in a row.
+ *
+ * @param value - the position of the label on the axis
+ * @returns The formatted number, e.g. `0,2` or `1.500`
+ */
+export function formatAxisNumber(value: number): string {
+    return value.toLocaleString(undefined, { maximumFractionDigits: 6 });
 }
 
 /**

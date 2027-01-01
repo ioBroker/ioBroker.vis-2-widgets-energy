@@ -14,7 +14,7 @@ import {
     cleanOid,
     formatNumber,
     getFromToTime,
-    getIntervalSteps,
+    getIntervalBorders,
     getMonthFraction,
     toNumber,
     type TimeIntervalType,
@@ -431,7 +431,7 @@ class EnergyCosts extends Generic<EnergyCostsRxData, EnergyCostsState> {
 
         const intervalType = this.getTimeInterval();
         const interval = getFromToTime(this.getTimeStart(), intervalType);
-        const steps = getIntervalSteps(intervalType, interval.from);
+        const borders = getIntervalBorders(intervalType, interval.from);
         const instance = this.props.context.systemConfig?.common?.defaultHistory || 'history.0';
 
         this.setState({ loading: true });
@@ -444,9 +444,7 @@ class EnergyCosts extends Generic<EnergyCostsRxData, EnergyCostsState> {
                 socket: this.props.context.socket,
                 id: oid,
                 instance,
-                from: interval.from,
-                to: interval.to,
-                steps,
+                borders,
                 aggregate: this.state.rxData.aggregate || 'max',
                 difference: this.state.rxData.difference !== false,
             });

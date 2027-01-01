@@ -16,13 +16,21 @@ data comes from a history instance, so this is the only widget of the set that n
 
 | Period | Bars                       | Label   |
 | ------ | -------------------------- | ------- |
-| Day    | 24, one per hour            | `HH:00` |
+| Day    | 24, one per hour ¹          | `HH:00` |
 | Week   | 7, one per day              | `Mon` … |
 | Month  | 28–31, one per day          | `DD.MM` |
 | Year   | 12, one per month           | `Jan` … |
 
+¹ On the day the clock is changed there are 23 or 25 of them.
+
 The history instance is asked for exactly that many aggregated values. What it puts into one bar is decided by
 *Aggregate*.
+
+The months of a year do not have the same length, and a day on which the clock is changed has 23 or 25 hours. For
+such periods the widget sends the borders of the bars to the history instance. `history` understands them since
+5.2.0, `sql` since 4.3.0 and `influxdb` since 5.2.3. An older version splits the period into equally long parts, so
+the bars of a year are off by up to two days. The same goes for the aggregate `integral` with the interpolation
+`none`.
 
 ## Counter or consumption?
 
@@ -92,3 +100,6 @@ Leave it off if the data point already holds the consumption of a period (for ex
 - **The current hour is missing.** That was a bug up to 2.0.1: the last bucket of the period was dropped in
   difference mode. Fixed.
 - **February had 31 bars.** Also fixed — the month length was taken from the previous month.
+- **The year shows "Jan" twice, or the values of the months do not match.** That was a bug up to 3.0.3: the year was
+  split into twelve equally long parts. Fixed, see [above](#how-a-period-becomes-bars) for the version of the history
+  instance it needs.

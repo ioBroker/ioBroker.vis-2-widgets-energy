@@ -18,13 +18,21 @@ das eine braucht.
 
 | Zeitraum | Balken                   | Beschriftung |
 | -------- | ------------------------ | ------------ |
-| Tag      | 24, einer je Stunde       | `HH:00`      |
+| Tag      | 24, einer je Stunde ¹     | `HH:00`      |
 | Woche    | 7, einer je Tag           | `Mo` …       |
 | Monat    | 28–31, einer je Tag       | `DD.MM`      |
 | Jahr     | 12, einer je Monat        | `Jan` …      |
 
+¹ Am Tag der Zeitumstellung sind es 23 oder 25.
+
 Die History-Instanz wird nach genau so vielen aggregierten Werten gefragt. Was in einen Balken kommt, bestimmt
 *Aggregat*.
+
+Die Monate eines Jahres sind verschieden lang, und ein Tag mit Zeitumstellung hat 23 oder 25 Stunden. Für solche
+Zeiträume schickt das Widget der History-Instanz die Grenzen der Balken mit. Das verstehen `history` ab 5.2.0,
+`sql` ab 4.3.0 und `influxdb` ab 5.2.3. Eine ältere Version teilt den Zeitraum in gleich lange Teile, die Balken
+eines Jahres sind dann um bis zu zwei Tage verschoben. Dasselbe gilt für das Aggregat `integral` mit der
+Interpolation `none`.
 
 ## Zähler oder Verbrauch?
 
@@ -94,3 +102,6 @@ Lassen Sie es aus, wenn der Datenpunkt bereits den Verbrauch eines Zeitraums ent
 - **Die aktuelle Stunde fehlt.** Das war bis 2.0.1 ein Fehler: im Differenzmodus fiel der letzte Abschnitt des
   Zeitraums weg. Behoben.
 - **Der Februar hatte 31 Balken.** Ebenfalls behoben — die Monatslänge stammte vom Vormonat.
+- **In der Jahresansicht steht zweimal „Jan“, oder die Monatswerte passen nicht.** Das war bis 3.0.3 ein Fehler:
+  das Jahr wurde in zwölf gleich lange Teile geteilt. Behoben, siehe
+  [oben](#wie-aus-einem-zeitraum-balken-werden) für die nötige Version der History-Instanz.

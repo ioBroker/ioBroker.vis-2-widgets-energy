@@ -1,7 +1,6 @@
 import React from 'react';
 
 import ReactEchartsCore from 'echarts-for-react';
-import moment from 'moment';
 
 import { I18n } from '@iobroker/gui-components';
 import type {
@@ -16,7 +15,15 @@ import type {
 } from '@iobroker/types-vis-2';
 
 import Generic from './Generic';
-import { cleanOid, formatNumber, getFromToTime, getIntervalSteps, type TimeIntervalType } from './Utils';
+import {
+    cleanOid,
+    formatAxisNumber,
+    formatIntervalLabel,
+    formatNumber,
+    getFromToTime,
+    getIntervalBorders,
+    type TimeIntervalType,
+} from './Utils';
 import { readSeries, type AggregateType, type HistoryPoint } from './History';
 import { TimeSelectorSubscriber } from './TimeWidget';
 import { SizeWatcher } from './SizeWatcher';
@@ -24,6 +31,8 @@ import { SizeWatcher } from './SizeWatcher';
 interface ConsumptionState extends VisRxWidgetState {
     loading?: boolean;
     chartHeight?: number;
+    /** The period the shown data belongs to - while a new one is being read, it is still the one before */
+    shownInterval?: TimeIntervalType;
     [key: `history${number}`]: HistoryPoint[];
 }
 
@@ -62,14 +71,6 @@ const styles: Record<string, React.CSSProperties> = {
         height: '100%',
         overflow: 'hidden',
     },
-};
-
-/** Label format of the x-axis per period */
-const AXIS_FORMAT: Record<string, string> = {
-    year: 'MMM',
-    month: 'DD.MM',
-    week: 'ddd',
-    day: 'HH:00',
 };
 
 /** How often the chart of the running period is read again */
@@ -419,12 +420,12 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
     async _readCharts(): Promise<void> {
         const intervalType = this.getTimeInterval();
         const interval = getFromToTime(this.getTimeStart(), intervalType);
-        const steps = getIntervalSteps(intervalType, interval.from);
+        const borders = getIntervalBorders(intervalType, interval.from);
         const instance = this.props.context.systemConfig?.common?.defaultHistory || 'history.0';
 
         this.setState({ loading: true });
 
-        const newState: Partial<ConsumptionState> = { loading: false };
+        const newState: Partial<ConsumptionState> = { loading: false, shownInterval: intervalType };
 
         for (let i = 1; i <= this.state.rxData.devicesCount; i++) {
             const oid = cleanOid(this.state.rxData[`oid${i}`]);
@@ -437,9 +438,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
                 socket: this.props.context.socket,
                 id: oid,
                 instance,
-                from: interval.from,
-                to: interval.to,
-                steps,
+                borders,
                 aggregate: this.state.rxData.aggregate || 'max',
                 difference: !!this.state.rxData.difference,
                 percentile: this.state.rxData.percentile,
@@ -486,6 +485,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
             color: this.props.context.themeType === 'dark' ? '#ddd' : '#222',
         };
         const showLegend = this.state.rxData.showLegend !== false;
+        const shownInterval = this.state.shownInterval || this.getTimeInterval();
 
         return {
             backgroundColor: 'transparent',
@@ -524,15 +524,16 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
             grid: {
                 containLabel: true,
                 left: 10,
-                top: showLegend ? 40 : 20,
+                // The unit stands above the axis and needs its place, with or without the legend
+                top: showLegend ? 40 : axisUnit ? 32 : 20,
                 right: 10,
                 bottom: 10,
             },
-            yAxis: { name: axisUnit, axisLabel: { formatter: (value: number) => formatNumber(value, 0) } },
+            yAxis: { name: axisUnit, axisLabel: { formatter: (value: number) => formatAxisNumber(value) } },
             xAxis: {
                 type: 'category',
                 data: data?.[0]?.values?.map(dateValue =>
-                    moment(dateValue.ts).format(AXIS_FORMAT[this.getTimeInterval()]),
+                    formatIntervalLabel(dateValue.ts, shownInterval, this.props.context.lang),
                 ),
             },
             series: data.map(item => ({
@@ -546,6 +547,21 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
                 data: item.values?.map(dateValue => dateValue.val),
                 stack: stacked ? 'one' : undefined,
             })),
+        };
+    }
+
+    /**
+     * The sign that data is being read: a ring over the chart, which stays visible behind it.
+     *
+     * Without these options echarts covers the chart with a white area, which is a bright flash in a dark theme.
+     *
+     * @returns The echarts options of the loading sign
+     */
+    getLoadingOption(): Record<string, any> {
+        return {
+            text: '',
+            color: this.props.context.themeType === 'dark' ? '#ddd' : '#222',
+            maskColor: 'transparent',
         };
     }
 
@@ -568,6 +584,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
                         option={this.getOption()}
                         notMerge
                         showLoading={!!this.state.loading}
+                        loadingOption={this.getLoadingOption()}
                         theme={this.props.context.themeType === 'dark' ? 'dark' : ''}
                         style={{ height: `${size}px`, width: '100%' }}
                         opts={{ renderer: 'svg' }}
