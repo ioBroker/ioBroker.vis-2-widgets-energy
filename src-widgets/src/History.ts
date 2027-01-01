@@ -6,8 +6,6 @@
  */
 import type { Connection } from '@iobroker/gui-components';
 
-import { getIntervalSteps } from './Utils';
-
 /** One bar of a chart: the start of its bucket and the value of that bucket */
 export interface HistoryPoint {
     ts: number;
@@ -32,12 +30,8 @@ export interface SeriesRequest {
     id: string;
     /** History instance, e.g. `history.0`, `sql.0`, `influxdb.0` */
     instance: string;
-    /** First moment of the shown period */
-    from: Date;
-    /** Last moment of the shown period */
-    to: Date;
-    /** Number of buckets the period is split into */
-    steps: number;
+    /** Start of every bucket, and as the last entry the end of the last one. See `getIntervalBorders()` */
+    borders: number[];
     aggregate: AggregateType;
     /** The OID is a monotonically increasing counter: show the difference between two buckets */
     difference: boolean;
@@ -48,6 +42,9 @@ export interface SeriesRequest {
     /** Give up after this many milliseconds. A missing history instance never answers at all. */
     timeout?: number;
 }
+
+/** `intervalBorders` is understood by the history adapters that use `@iobroker/aggregate` 1.1 or newer */
+type HistoryOptionsWithBorders = ioBroker.GetHistoryOptions & { intervalBorders?: number[] };
 
 /** A history instance that is not installed never answers and never rejects, so every read needs a deadline */
 const DEFAULT_TIMEOUT_MS = 10_000;
@@ -97,35 +94,47 @@ export function getHistory(
 }
 
 /**
+ * Whether the history adapter has to be told the borders, because the buckets are not equally long.
+ *
+ * That is the case for the months of a year and for every period with a switch of the daylight saving time. All the
+ * others are described completely by the number of buckets.
+ *
+ * @param borders - start of every bucket and the end of the last one
+ * @param request - what to read
+ * @returns true if `count` alone would put the borders at the wrong place
+ */
+function needsBorders(borders: number[], request: SeriesRequest): boolean {
+    // With borders the adapters always interpolate an integral, whatever `integralInterpolation` says
+    if (request.aggregate === 'integral' && request.integralInterpolation !== 'linear') {
+        return false;
+    }
+    const length = borders[1] - borders[0];
+    return borders.some((border, i) => i > 0 && border - borders[i - 1] !== length);
+}
+
+/**
  * Read one object ID as a series of buckets over a period
  *
  * @param request - what to read and how to split it
- * @returns One point per bucket, always exactly `request.steps` of them
+ * @returns One point per bucket, always exactly one less than there are borders
  */
 export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]> {
-    const { steps, from, to } = request;
-    const periodStart = from.getTime();
-    const periodEnd = to.getTime();
-    // `to` is the LAST millisecond of the period (23:59:59.999), so the period is one millisecond longer
-    // than `to - from`. Without that millisecond every edge lands just before the full hour, and formatting
-    // it with `HH:00` then names the previous hour - the axis showed "12:00" twice and never reached 23:00.
-    const stepSize = (periodEnd - periodStart + 1) / steps;
-
-    // Left edge of every bucket, plus the right edge of the last one
-    const edges: number[] = [];
-    for (let i = 0; i <= steps; i++) {
-        edges.push(Math.round(periodStart + stepSize * i));
-    }
+    const edges = request.borders;
+    const steps = edges.length - 1;
+    const periodStart = edges[0];
+    // The last millisecond of the period
+    const periodEnd = edges[steps] - 1;
 
     // For a counter the value of the first bucket is only known once the value BEFORE the period is known,
     // so one extra bucket is read in front of it.
-    const readFrom = request.difference ? periodStart - stepSize : periodStart;
+    const borders = request.difference ? [periodStart - (edges[1] - periodStart), ...edges] : edges;
 
-    const options: ioBroker.GetHistoryOptions = {
+    const options: HistoryOptionsWithBorders = {
         instance: request.instance,
-        start: Math.round(readFrom),
+        start: borders[0],
         end: periodEnd,
-        count: request.difference ? steps + 1 : steps,
+        // An adapter that does not know `intervalBorders` splits the period into `count` equally long parts
+        count: borders.length - 1,
         from: false,
         ack: false,
         q: false,
@@ -135,6 +144,9 @@ export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]
         integralUnit: request.integralUnit,
         integralInterpolation: request.integralInterpolation,
     };
+    if (needsBorders(borders, request)) {
+        options.intervalBorders = borders;
+    }
 
     const values = (await getHistory(request.socket, request.id, options, request.timeout)) as Array<
         ioBroker.State & { ts: number }
@@ -188,12 +200,11 @@ export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]
 /**
  * Read the total of one object ID over a period
  *
- * @param request - what to read; `steps` is derived from the period when it is not given
+ * @param request - what to read and how to split it
  * @returns The sum of all buckets, or null when nothing could be read
  */
-export async function readTotal(request: Omit<SeriesRequest, 'steps'> & { steps?: number }): Promise<number | null> {
-    const steps = request.steps ?? getIntervalSteps('day', request.from);
-    const series = await readSeries({ ...request, steps });
+export async function readTotal(request: SeriesRequest): Promise<number | null> {
+    const series = await readSeries(request);
     if (!series.length) {
         return null;
     }

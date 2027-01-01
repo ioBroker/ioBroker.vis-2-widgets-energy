@@ -154,6 +154,8 @@
   "chart_type": "Tipo di grafico",
   "chart_type_tooltip": "Barre, linee o linee riempite",
   "stacked_tooltip": "Impilare le serie invece di disegnarle affiancate",
+  "bar_radius": "Raggio degli angoli delle barre",
+  "bar_radius_tooltip": "Raggio degli angoli in pixel, 0 per barre squadrate. Con le barre impilate viene arrotondata solo l'estremità dell'intera barra",
   "consumption_legend_tooltip": "Mostrare i nomi delle serie sopra il grafico",
   "show_toolbox": "Mostra la barra degli strumenti",
   "show_toolbox_tooltip": "Le piccole icone del grafico che attivano l'impilamento e aprono la tabella dei dati",

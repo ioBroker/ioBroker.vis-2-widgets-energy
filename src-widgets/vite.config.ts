@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import topLevelAwait from 'vite-plugin-top-level-await';
 
 // The shared modules come from @iobroker/types-vis-2, so this widget set always uses exactly the copies that the
-// vis-2 host provides: react, react-dom, the JSX runtime, moment, @emotion/react, @mui/private-theming,
+// vis-2 host provides: react, react-dom, the JSX runtime, @emotion/react, @mui/private-theming,
 // @mui/material and @mui/system as singletons. Passing package.json filters the list down to the packages this
 // widget set really depends on.
 //

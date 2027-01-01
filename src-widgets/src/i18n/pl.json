@@ -154,6 +154,8 @@
   "chart_type": "Typ wykresu",
   "chart_type_tooltip": "Słupki, linie lub linie wypełnione",
   "stacked_tooltip": "Układaj serie jedna na drugiej zamiast obok siebie",
+  "bar_radius": "Promień narożników słupków",
+  "bar_radius_tooltip": "Promień narożników w pikselach, 0 dla prostokątnych słupków. W słupkach skumulowanych zaokrąglany jest tylko koniec całego słupka",
   "consumption_legend_tooltip": "Pokaż nazwy serii nad wykresem",
   "show_toolbox": "Pokaż pasek narzędzi",
   "show_toolbox_tooltip": "Małe ikony wykresu przełączające stosowanie i otwierające tabelę danych",
