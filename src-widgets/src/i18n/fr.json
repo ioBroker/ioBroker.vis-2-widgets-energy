@@ -154,6 +154,8 @@
   "chart_type": "Type de graphique",
   "chart_type_tooltip": "Barres, courbes ou courbes remplies",
   "stacked_tooltip": "Empiler les séries au lieu de les afficher côte à côte",
+  "bar_radius": "Rayon des coins des barres",
+  "bar_radius_tooltip": "Rayon des coins en pixels, 0 pour des barres rectangulaires. Pour les barres empilées, seule l'extrémité de la barre entière est arrondie",
   "consumption_legend_tooltip": "Afficher les noms des séries au-dessus du graphique",
   "show_toolbox": "Afficher la barre d'outils",
   "show_toolbox_tooltip": "Les petites icônes du graphique qui basculent l'empilement et ouvrent le tableau de données",

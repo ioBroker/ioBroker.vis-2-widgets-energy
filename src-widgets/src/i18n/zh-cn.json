@@ -154,6 +154,8 @@
   "chart_type": "图表类型",
   "chart_type_tooltip": "柱状、折线或填充折线",
   "stacked_tooltip": "将各系列堆叠显示，而不是并排显示",
+  "bar_radius": "柱形圆角半径",
+  "bar_radius_tooltip": "圆角半径（像素），0 表示直角。堆叠柱状图仅对整个柱形的末端进行圆角处理",
   "consumption_legend_tooltip": "在图表上方显示系列名称",
   "show_toolbox": "显示工具栏",
   "show_toolbox_tooltip": "图表上用于切换堆叠和打开数据表的小图标",

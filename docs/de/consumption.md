@@ -55,12 +55,16 @@ Lassen Sie es aus, wenn der Datenpunkt bereits den Verbrauch eines Zeitraums ent
 | Ohne Rahmen / Name              | Karte und Titel                                                                |
 | Diagrammtyp                     | Balken, Linien oder gefüllte Linien                                            |
 | Balken gestapelt                | Die Reihen übereinander statt nebeneinander                                    |
+| Eckenradius der Balken          | In Pixel, `0` für eckige Balken. Gestapelt wird nur das Ende des ganzen Balkens rund ² |
 | Legende anzeigen                | Die Namen der Reihen über dem Diagramm                                         |
 | Werkzeugleiste anzeigen         | Die kleinen Symbole zum Umschalten der Stapelung und zum Öffnen der Datentabelle |
 | Nachkommastellen                | Nachkommastellen im Tooltip                                                    |
 | Geräte zählen                   | Wie viele Datenpunkte gezeichnet werden                                        |
 | Widget zur Zeitintervallauswahl | Der [Intervallwähler](interval-selector.md), dem dieses Diagramm folgt          |
 | OID starten / Intervall-OID     | Zeitraum aus zwei Datenpunkten, wenn kein Wähler-Widget verwendet wird          |
+
+² Ist das äußerste Stück dünner als etwa 1,5 Pixel, wird es nicht gezeichnet und das nächste abgerundet. Sein Wert
+steht weiter im Tooltip.
 
 ### Aggregation
 

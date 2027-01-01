@@ -154,6 +154,8 @@
   "chart_type": "Diagrammtyp",
   "chart_type_tooltip": "Balken, Linien oder gefüllte Linien",
   "stacked_tooltip": "Die Reihen übereinander stapeln statt nebeneinander zu zeichnen",
+  "bar_radius": "Eckenradius der Balken",
+  "bar_radius_tooltip": "Radius der Ecken in Pixel, 0 für eckige Balken. Bei gestapelten Balken wird nur das Ende des ganzen Balkens abgerundet",
   "consumption_legend_tooltip": "Die Namen der Reihen über dem Diagramm anzeigen",
   "show_toolbox": "Werkzeugleiste anzeigen",
   "show_toolbox_tooltip": "Die kleinen Symbole des Diagramms, die die Stapelung umschalten und die Datentabelle öffnen",

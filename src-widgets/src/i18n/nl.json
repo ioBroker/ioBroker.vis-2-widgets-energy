@@ -154,6 +154,8 @@
   "chart_type": "Diagramtype",
   "chart_type_tooltip": "Staven, lijnen of gevulde lijnen",
   "stacked_tooltip": "De reeksen op elkaar stapelen in plaats van naast elkaar",
+  "bar_radius": "Hoekradius van de balken",
+  "bar_radius_tooltip": "Radius van de hoeken in pixels, 0 voor rechthoekige balken. Bij gestapelde balken wordt alleen het uiteinde van de hele balk afgerond",
   "consumption_legend_tooltip": "De namen van de reeksen boven het diagram tonen",
   "show_toolbox": "Werkbalk tonen",
   "show_toolbox_tooltip": "De kleine pictogrammen van het diagram die stapelen omschakelen en de datatabel openen",

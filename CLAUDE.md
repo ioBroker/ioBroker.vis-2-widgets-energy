@@ -17,7 +17,7 @@ Eight widgets:
 - `EnergyCosts` — kWh × price ± base fee and feed-in revenue, value-based or read from history
 - `DynamicPrice` — echarts bar chart of hourly exchange prices, parses the JSON arrays of tibberlink/awattar/epex-spot
 
-Shared, non-widget modules in `src-widgets/src/`: `Utils.ts` (pure helpers: period maths, number/arc formatting), `History.ts` (bucketed history reads), `TimeWidget.ts` (the interval-selector handshake), `SizeWatcher.ts` (ResizeObserver wrapper for the chart widgets).
+Shared, non-widget modules in `src-widgets/src/`: `Utils.ts` (pure helpers: period maths, number/arc formatting), `History.ts` (bucketed history reads), `Bars.ts` (round ends of the bars), `TimeWidget.ts` (the interval-selector handshake), `SizeWatcher.ts` (ResizeObserver wrapper for the chart widgets).
 
 ## Commands
 
@@ -35,7 +35,7 @@ npm test          # mocha; boots js-controller + web + vis-2 and a headless brow
 
 Widget dev server (from `src-widgets/`): `npm start` — Vite on **port 4173**. `npm run i18n` scans the sources for used translation keys and reports missing/unused entries in `src/i18n/*.json`.
 
-`npm test` requires `widgets/` to exist, so run `npm run build` first. `npm run test:unit` (`test/history.test.js`, no build and no ioBroker needed) checks the borders of the bars and the history read; it loads the TypeScript sources with `tsx`. The widgets themselves have a single test file with a single case (`test/widgets.test.js`) that adds every widget from the palette and screenshots it into `tmp/screenshots/`; narrow it with `npx mocha ./test/widgets.test.js --grep "Check all widgets"`.
+`npm test` requires `widgets/` to exist, so run `npm run build` first. `npm run test:unit` (`test/history.test.js` and `test/bars.test.js`, no build and no ioBroker needed) checks the borders of the bars, the history read and the round ends of the bars; it loads the TypeScript sources with `tsx`. The widgets themselves have a single test file with a single case (`test/widgets.test.js`) that adds every widget from the palette and screenshots it into `tmp/screenshots/`; narrow it with `npx mocha ./test/widgets.test.js --grep "Check all widgets"`.
 
 **The test refuses to run when an ioBroker instance is already running on the machine** ("Cannot initiate the first run of test, because one instance of application is running on this PC") — and it still exits 0, so a green exit code is not proof that the test ran. Check the output for the actual mocha summary.
 
@@ -98,6 +98,8 @@ Data access inside a widget: resolved attributes live in `this.state.rxData`; su
 Because widget mount order is not guaranteed, the retry-until-found and the re-subscribe-after-`'unmount'` live in **`TimeWidget.ts`** (`TimeSelectorSubscriber`). A consumer creates one, calls `connect(widgetId)` from `componentDidMount`/`componentDidUpdate` and `destroy()` from `componentWillUnmount`. Do not re-implement that loop per widget — that is how `Consumption` used to do it and it is easy to get silently wrong.
 
 History reads live in **`History.ts`**: `getHistory()` wraps `socket.getHistory()` with a manual timeout because a missing history instance never rejects, and `readSeries()` turns the borders of a period into exactly one value per bucket. `Utils.getFromToTime(timeStart, interval)` derives the from/to bounds — note `getDay() || 7` so weeks start on Monday and Sunday stays in its own week — and `Utils.getIntervalBorders()` the calendar borders of the bars (`new Date(y, m + 1, 0)` for the length of a month; the missing `+ 1` used to give every February 31 bars). Never derive the borders from an equal division of the period: up to 3.0.3 that put the second bar of a year on January 31st. Where the bars are not equally long (the months of a year, a period with a switch of the daylight saving time) the borders go along as the `getHistory` option `intervalBorders`, which `history` 5.2.0, `sql` 4.3.0 and `influxdb` 5.2.3 understand; everywhere else `count` is enough and the request stays as it was. They are not sent for `integral` with the interpolation `none`, because with borders the adapters always interpolate. The `difference` attribute (for monotonically increasing counters) fetches one extra bucket before the range and diffs consecutive samples; the right edge of the **last** bucket is inclusive, otherwise the running hour/day is dropped.
+
+The corner radius of `Consumption` (`barRadius`) goes through **`Bars.ts`**, because echarts only rounds single pieces: `getBarShapes()` picks the outermost piece of every stacked bar and leaves out an outermost piece thinner than 1.5 pixels. The legend and the toolbox change which piece that is without a render of the widget, so `Consumption.chartEvents` computes the shapes again from `chart.getOption()`. With the radius 0 the option of the chart is the same as without the attribute.
 
 Names of weekdays and months come from `toLocaleDateString()` with `this.props.context.lang` (`Utils.formatIntervalLabel()`), not from `moment`: the instance this widget set got was still at English, whatever language vis-2 had.
 

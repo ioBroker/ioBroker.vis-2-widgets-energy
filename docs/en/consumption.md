@@ -53,12 +53,16 @@ Leave it off if the data point already holds the consumption of a period (for ex
 | Without frame / Name             | Card and title                                                                |
 | Chart type                       | Bars, lines or filled lines                                                   |
 | Stacked bars                     | Stack the series instead of drawing them next to each other                   |
+| Corner radius of the bars        | In pixels, `0` for square bars. Stacked, only the end of the whole bar is round ² |
 | Show legend                      | The names of the series above the chart                                       |
 | Show toolbox                     | The small icons that switch stacking and open the data table                  |
 | Decimals                         | Decimals in the tooltip                                                       |
 | Devices count                    | How many data points are drawn                                                |
 | Widget for time interval selection | The [Interval selector](interval-selector.md) this chart follows            |
 | Start OID / Interval OID         | Period from two data points, if no selector widget is used                    |
+
+² If the outermost piece is thinner than about 1.5 pixels, it is not drawn and the next one is rounded. Its value is
+still in the tooltip.
 
 ### Aggregation
 

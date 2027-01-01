@@ -154,6 +154,8 @@
   "chart_type": "Tipo de gráfico",
   "chart_type_tooltip": "Barras, linhas ou linhas preenchidas",
   "stacked_tooltip": "Empilhar as séries em vez de as desenhar lado a lado",
+  "bar_radius": "Raio dos cantos das barras",
+  "bar_radius_tooltip": "Raio dos cantos em píxeis, 0 para barras retangulares. Nas barras empilhadas só é arredondada a extremidade da barra inteira",
   "consumption_legend_tooltip": "Mostrar os nomes das séries acima do gráfico",
   "show_toolbox": "Mostrar barra de ferramentas",
   "show_toolbox_tooltip": "Os pequenos ícones do gráfico que alternam o empilhamento e abrem a tabela de dados",

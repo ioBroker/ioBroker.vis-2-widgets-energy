@@ -154,6 +154,8 @@
   "chart_type": "Chart type",
   "chart_type_tooltip": "Bars, lines or filled lines",
   "stacked_tooltip": "Stack the series on top of each other instead of drawing them next to each other",
+  "bar_radius": "Corner radius of the bars",
+  "bar_radius_tooltip": "Radius of the corners in pixels, 0 for square bars. With stacked bars only the end of the whole bar is rounded",
   "consumption_legend_tooltip": "Show the names of the series above the chart",
   "show_toolbox": "Show toolbox",
   "show_toolbox_tooltip": "The small icons of the chart that switch stacking on and off and open the data table",

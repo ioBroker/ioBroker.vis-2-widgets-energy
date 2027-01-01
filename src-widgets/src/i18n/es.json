@@ -154,6 +154,8 @@
   "chart_type": "Tipo de gráfico",
   "chart_type_tooltip": "Barras, líneas o líneas rellenas",
   "stacked_tooltip": "Apilar las series en lugar de dibujarlas una al lado de otra",
+  "bar_radius": "Radio de las esquinas de las barras",
+  "bar_radius_tooltip": "Radio de las esquinas en píxeles, 0 para barras rectangulares. En las barras apiladas solo se redondea el extremo de la barra completa",
   "consumption_legend_tooltip": "Mostrar los nombres de las series encima del gráfico",
   "show_toolbox": "Mostrar la barra de herramientas",
   "show_toolbox_tooltip": "Los pequeños iconos del gráfico que alternan el apilado y abren la tabla de datos",

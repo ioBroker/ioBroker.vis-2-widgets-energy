@@ -1,5 +1,6 @@
 import React from 'react';
 
+import type { ECharts } from 'echarts';
 import ReactEchartsCore from 'echarts-for-react';
 
 import { I18n } from '@iobroker/gui-components';
@@ -15,6 +16,7 @@ import type {
 } from '@iobroker/types-vis-2';
 
 import Generic from './Generic';
+import { getBarShapes } from './Bars';
 import {
     cleanOid,
     formatAxisNumber,
@@ -39,6 +41,7 @@ interface ConsumptionState extends VisRxWidgetState {
 interface ConsumptionRxData extends VisRxData {
     noCard: boolean;
     stacked: boolean;
+    barRadius: number;
     chartType: 'bar' | 'line' | 'area';
     showLegend: boolean;
     showToolbox: boolean;
@@ -76,6 +79,15 @@ const styles: Record<string, React.CSSProperties> = {
 /** How often the chart of the running period is read again */
 const LIVE_UPDATE_MS = 10 * 60 * 1000;
 
+/** One series of the chart: a configured device */
+interface SeriesData {
+    name: string;
+    unit: string;
+    color: string;
+    values: HistoryPoint[];
+    factor: number;
+}
+
 class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
     private readonly refCardContent: React.RefObject<HTMLDivElement | null> = React.createRef();
 
@@ -92,6 +104,15 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
     private chartUpdateInterval?: ReturnType<typeof setInterval> | null = null;
 
     private lastUpdate?: number;
+
+    /**
+     * Hiding a series in the legend or switching the stacking in the toolbox changes which piece is the end of a bar,
+     * and echarts does both without asking the widget. Must be the same object in every render.
+     */
+    private readonly chartEvents = {
+        legendselectchanged: (_event: unknown, chart: ECharts): void => this.updateBarShapes(chart),
+        magictypechanged: (_event: unknown, chart: ECharts): void => this.updateBarShapes(chart),
+    };
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
@@ -134,6 +155,16 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
                             type: 'checkbox',
                             tooltip: 'stacked_tooltip',
                             default: true,
+                        },
+                        {
+                            name: 'barRadius',
+                            label: 'bar_radius',
+                            type: 'slider',
+                            min: 0,
+                            max: 20,
+                            default: 0,
+                            tooltip: 'bar_radius_tooltip',
+                            hidden: 'data.chartType === "line" || data.chartType === "area"',
                         },
                         {
                             name: 'showLegend',
@@ -452,7 +483,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
     }
 
     /** One entry per configured device, with the values already multiplied by the factor */
-    getSeriesData(): Array<{ name: string; unit: string; color: string; values: HistoryPoint[]; factor: number }> {
+    getSeriesData(): SeriesData[] {
         const data = [];
         for (let i = 1; i <= this.state.rxData.devicesCount; i++) {
             const factor = parseFloat(this.state.rxData[`factor${i}`] as string) || 1;
@@ -468,6 +499,58 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
             });
         }
         return data;
+    }
+
+    /** The radius of the corners of the bars in pixels, 0 if there are no bars or if they are square */
+    getBarRadius(): number {
+        const isBar = (this.state.rxData.chartType || 'bar') === 'bar';
+        return (isBar && parseFloat(this.state.rxData.barRadius as unknown as string)) || 0;
+    }
+
+    /**
+     * Get the values as echarts wants to have them, with the corners of the bars
+     *
+     * @param data - the series
+     * @param stacked - whether the series are stacked on top of each other
+     * @param selected - the series switched on and off in the legend by name; without it all are visible
+     * @returns The `data` of every echarts series
+     */
+    getChartValues(
+        data: SeriesData[],
+        stacked: boolean,
+        selected?: Record<string, boolean>,
+    ): (number | { value: number; itemStyle: Record<string, any> })[][] {
+        const shapes = getBarShapes(
+            data.map(item => (selected?.[item.name] === false ? [] : item.values.map(point => point.val))),
+            { radius: this.getBarRadius(), stacked, height: this.state.chartHeight || 0 },
+        );
+        return data.map((item, series) =>
+            item.values.map((point, bar) => {
+                const itemStyle = shapes[series][bar];
+                return itemStyle ? { value: point.val, itemStyle } : point.val;
+            }),
+        );
+    }
+
+    /**
+     * Round the bars again after the visitor changed the chart itself
+     *
+     * @param chart - the echarts instance
+     */
+    updateBarShapes(chart: ECharts): void {
+        if (!this.getBarRadius()) {
+            return;
+        }
+        const option = chart.getOption() as {
+            series?: { stack?: string }[];
+            legend?: { selected?: Record<string, boolean> }[];
+        };
+        const values = this.getChartValues(
+            this.getSeriesData(),
+            !!option.series?.[0]?.stack,
+            option.legend?.[0]?.selected,
+        );
+        chart.setOption({ series: values.map(data => ({ data })) });
     }
 
     /**
@@ -486,6 +569,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
         };
         const showLegend = this.state.rxData.showLegend !== false;
         const shownInterval = this.state.shownInterval || this.getTimeInterval();
+        const values = this.getChartValues(data, stacked);
 
         return {
             backgroundColor: 'transparent',
@@ -536,7 +620,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
                     formatIntervalLabel(dateValue.ts, shownInterval, this.props.context.lang),
                 ),
             },
-            series: data.map(item => ({
+            series: data.map((item, i) => ({
                 type: chartType === 'bar' ? 'bar' : 'line',
                 name: item.name,
                 smooth: chartType !== 'bar',
@@ -544,7 +628,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
                 itemStyle: {
                     color: item.color || undefined,
                 },
-                data: item.values?.map(dateValue => dateValue.val),
+                data: values[i],
                 stack: stacked ? 'one' : undefined,
             })),
         };
@@ -588,6 +672,7 @@ class Consumption extends Generic<ConsumptionRxData, ConsumptionState> {
                         theme={this.props.context.themeType === 'dark' ? 'dark' : ''}
                         style={{ height: `${size}px`, width: '100%' }}
                         opts={{ renderer: 'svg' }}
+                        onEvents={this.chartEvents}
                     />
                 ) : null}
             </div>

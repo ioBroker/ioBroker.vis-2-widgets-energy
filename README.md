@@ -57,6 +57,7 @@ adapter.
 * (@GermanBluefox) Consumption widget: the labels of the y-axis show the decimals they need instead of the same whole number several times
 * (@GermanBluefox) Consumption widget: weekdays and months are shown in the language of vis-2
 * (@GermanBluefox) Consumption widget: no white flash while the data is being read, and the unit above the y-axis is no longer cut off without the legend
+* (@GermanBluefox) Consumption widget: added the corner radius of the bars. Existing bars stay square until it is set
 
 ### 3.0.3 (2026-10-26)
 * (@GermanBluefox) Distribution widget: feed-in reported by a separate power line return OID now shows the moving dot from home to the grid and the green circle, like a negative power line value does (#227)
