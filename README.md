@@ -51,7 +51,7 @@ adapter.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 3.1.0 (2027-01-02)
 * (@GermanBluefox) Consumption widget: the bars of a year are real calendar months now. The year was split into twelve equally long parts, so February was labelled "Jan" and contained some days of March. Needs history 5.2.0, sql 4.3.0 or influxdb 5.2.3
 * (@GermanBluefox) Consumption widget: the day on which the clock is changed has 23 or 25 bars, and the days after it start at midnight
 * (@GermanBluefox) Consumption widget: the labels of the y-axis show the decimals they need instead of the same whole number several times
@@ -106,9 +106,6 @@ adapter.
 * (hombach) updated dependencies
 * (hombach) fixed repo checker warnings
 * (@GermanBluefox) Refactored the code
-
-### 1.0.2 (2024-08-06)
-* (bluefox) updated packages
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
