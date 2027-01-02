@@ -39,6 +39,11 @@ Widget dev server (from `src-widgets/`): `npm start` — Vite on **port 4173**. 
 
 **The test refuses to run when an ioBroker instance is already running on the machine** ("Cannot initiate the first run of test, because one instance of application is running on this PC") — and it still exits 0, so a green exit code is not proof that the test ran. Check the output for the actual mocha summary.
 
+`@module-federation/vite` is pinned to exactly `1.26.2`: with 1.26.3 the build succeeds, but vis-2 cannot load the set
+(`Cannot read properties of undefined (reading 'forwardRef')`), because the chunks no longer wait for the shared modules.
+The widget test did not notice, as it passed with an empty palette; it now demands every widget of `components` in
+`io-package.json`. Before raising the plugin, run that test and look for `could not be loaded` in its output.
+
 The test installs the **published** vis-2 from npm. That is a react 19 one now (2.20.5 when 3.0.2 was released), so the test really loads this widget set. It uses `@iobroker/vis-2-widgets-testing` 2.x, where the third argument of `palette.addWidget(page, name, timeout)` is a timeout in ms: the boolean `true` left over from 1.x became a ~1 ms timeout and failed every run with "Waiting failed: truems exceeded", which kept 3.0.0 and 3.0.1 off npm.
 
 ## Architecture
