@@ -1,9 +1,9 @@
 {
   "common": {
     "name": "vis-2-widgets-energy",
-    "version": "3.1.0",
+    "version": "3.2.0",
     "news": {
-      "NEXT": {
+      "3.2.0": {
         "en": "New widget \"Energy flow\": solar, battery and grid around the house with the consumers behind it, for the power of this moment or for a day, week, month or year\nNew widget \"Where the energy goes\": bands from the sources to the house and on to the consumers\nNew widget \"Energy totals\": a table with the amount and the costs of every source\nNew widget \"Value tile\": one value with a second line and a bar\nNew widget \"Power over the day\": the power of several devices in one chart\nConsumption comparison widget: added the type \"List with bars\", the rest that no device measured and the sum from the history\nSelf-sufficiency widget: follows the selected period if the data points are meters, and can explain its numbers\nInterval selector widget: added a modern look that fits a dark theme, and the date in words\nBattery widget: added the reserve at which the inverter stops discharging",
         "de": "Neues Widget \"Energiefluss\": Solar, Batterie und Netz rund um das Haus mit den Verbrauchern dahinter, für die aktuelle Leistung oder für einen Tag, eine Woche, einen Monat oder ein Jahr\nNeues Widget \"Wohin der Strom geht\": Bänder von den Quellen über das Haus zu den Verbrauchern\nNeues Widget \"Energiesummen\": eine Tabelle mit Menge und Kosten jeder Quelle\nNeues Widget \"Kachel\": ein Wert mit zweiter Zeile und Balken\nNeues Widget \"Leistungsverlauf\": die Leistung mehrerer Geräte in einem Diagramm\nVerbrauchsvergleich: neuer Typ \"Liste mit Balken\", der Rest, den kein Gerät gemessen hat, und die Summe aus der History\nAutarkie: folgt dem gewählten Zeitraum, wenn die Datenpunkte Zähler sind, und kann seine Zahlen erklären\nIntervallwähler: modernes Aussehen, das zu einem dunklen Thema passt, und das Datum in Worten\nBatteriespeicher: die Reserve, bei der der Wechselrichter das Entladen beendet, ist einstellbar",
         "ru": "Новый виджет \"Поток энергии\": солнечные панели, аккумулятор и сеть вокруг дома и потребители за ним, для текущей мощности или за день, неделю, месяц или год\nНовый виджет \"Куда идёт энергия\": полосы от источников к дому и далее к потребителям\nНовый виджет \"Итоги по энергии\": таблица с количеством и стоимостью по каждому источнику\nНовый виджет \"Плитка со значением\": одно значение со второй строкой и полосой\nНовый виджет \"Мощность за день\": мощность нескольких устройств на одном графике\nСравнение потребления: добавлены тип \"Список с полосами\", остаток, который не измерило ни одно устройство, и сумма из истории\nАвтономность: следует выбранному периоду, если точки данных являются счётчиками, и может пояснять свои числа\nСелектор интервала: добавлены современный вид, подходящий к тёмной теме, и дата словами\nАккумулятор: добавлен резерв, при котором инвертор прекращает разряд",
@@ -93,19 +93,6 @@
         "pl": "Usunięty z pakietem Styles",
         "uk": "Видаліть пакет \"Стиль\"",
         "zh-cn": "用 Styles 软件包删除"
-      },
-      "0.3.11": {
-        "en": "show value with green color if we feed back into power line",
-        "de": "zeigenswert mit grüner farbe, wenn wir zurück in die stromleitung",
-        "ru": "показать ценность с зеленым цветом, если мы покоримся обратно в силовую линию",
-        "pt": "mostrar valor com cor verde se nós nos alimentamos de volta na linha de energia",
-        "nl": "toon waarde met groene kleur als we terugvoeren naar stroomlijn",
-        "fr": "afficher la valeur avec la couleur verte si nous retournons dans la ligne d'alimentation",
-        "it": "mostrare il valore con il colore verde se ci risaltiamo alla linea di alimentazione",
-        "es": "mostrar valor con color verde si nos alimentamos de nuevo en la línea de energía",
-        "pl": "pokaż wartość z zielonym kolorem jeśli podamy z powrotem do linii zasilania",
-        "uk": "показати значення з зеленим кольором, якщо ми подаємо в лінію живлення",
-        "zh-cn": "如果我们反馈回电线, 显示绿色值"
       }
     },
     "licenseInformation": {
