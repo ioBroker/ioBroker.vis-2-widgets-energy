@@ -6,6 +6,7 @@ import { I18n } from '@iobroker/gui-components';
 import type { RxRenderWidgetProps, RxWidgetInfo, VisRxData, VisRxWidgetState } from '@iobroker/types-vis-2';
 
 import Generic from './Generic';
+import { getLook } from './Look';
 import { getFromToTime, type TimeIntervalType } from './Utils';
 import type { TimeSelectorEventHandler, TimeSelectorNode } from './TimeWidget';
 
@@ -35,6 +36,56 @@ const styles: Record<string, React.CSSProperties> = {
     periodName: {
         flexShrink: 0,
     },
+    modern: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '8px 16px',
+        width: '100%',
+        fontSize: 14,
+        lineHeight: '20px',
+    },
+    modernPeriod: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        fontSize: 15,
+        fontWeight: 500,
+    },
+    modernName: {
+        // So that the arrows stay where they are while the visitor goes from day to day
+        minWidth: 140,
+        textAlign: 'center',
+        whiteSpace: 'nowrap',
+    },
+    modernArrow: {
+        width: 36,
+        height: 36,
+        padding: 0,
+        border: 0,
+        borderRadius: 10,
+        background: 'none',
+        color: 'inherit',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer',
+    },
+    modernGroup: {
+        display: 'flex',
+        gap: 2,
+        padding: 4,
+        borderRadius: 12,
+    },
+    modernButton: {
+        padding: '8px 14px',
+        border: 0,
+        borderRadius: 9,
+        font: 'inherit',
+        cursor: 'pointer',
+        whiteSpace: 'nowrap',
+    },
 };
 
 interface IntervalSelectorRxData extends VisRxData {
@@ -47,7 +98,8 @@ interface IntervalSelectorRxData extends VisRxData {
     showMonth: boolean;
     showYear: boolean;
     hideNow: boolean;
-    dateFormat: 'dmy' | 'mdy' | 'iso' | 'auto';
+    dateFormat: 'dmy' | 'mdy' | 'iso' | 'auto' | 'long';
+    look: 'classic' | 'modern';
 }
 
 export default class IntervalSelector extends Generic<IntervalSelectorRxData, VisRxWidgetState> {
@@ -101,6 +153,17 @@ export default class IntervalSelector extends Generic<IntervalSelectorRxData, Vi
                     label: 'group_appearance',
                     fields: [
                         {
+                            name: 'look',
+                            type: 'select',
+                            label: 'selector_look',
+                            tooltip: 'selector_look_tooltip',
+                            default: 'classic',
+                            options: [
+                                { value: 'classic', label: 'look_classic' },
+                                { value: 'modern', label: 'look_modern' },
+                            ],
+                        },
+                        {
                             name: 'showDay',
                             type: 'checkbox',
                             label: 'show_day',
@@ -145,6 +208,7 @@ export default class IntervalSelector extends Generic<IntervalSelectorRxData, Vi
                                 { value: 'mdy', label: 'date_format_mdy' },
                                 { value: 'iso', label: 'date_format_iso' },
                                 { value: 'auto', label: 'date_format_auto' },
+                                { value: 'long', label: 'date_format_long' },
                             ],
                         },
                     ],
@@ -285,7 +349,7 @@ export default class IntervalSelector extends Generic<IntervalSelectorRxData, Vi
     };
 
     /**
-     * Name of the shown period, e.g. `24.09.2026`, `24.09 — 30.09`, `09.2026` or `2026`
+     * Name of the shown period, e.g. `24.09.2026`, `24.09 — 30.09`, `09.2026` or `2026`, or in words `Do, 24. Sept.`
      *
      * @param from - first moment of the period
      * @param to - last moment of the period
@@ -296,7 +360,18 @@ export default class IntervalSelector extends Generic<IntervalSelectorRxData, Vi
         const lang = I18n.getLanguage();
         const pad = (n: number): string => n.toString().padStart(2, '0');
 
+        // Every other year than the running one has to be named
+        const isThisYear = (date: Date): boolean => date.getFullYear() === new Date().getFullYear();
+
         const day = (date: Date, withYear: boolean): string => {
+            if (format === 'long') {
+                return date.toLocaleDateString(lang, {
+                    day: 'numeric',
+                    month: 'short',
+                    ...(withYear ? { weekday: 'short' } : {}),
+                    ...(isThisYear(date) ? {} : { year: 'numeric' }),
+                });
+            }
             if (format === 'iso') {
                 return withYear
                     ? `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
@@ -323,13 +398,18 @@ export default class IntervalSelector extends Generic<IntervalSelectorRxData, Vi
             case 'day':
                 return day(from, true);
             case 'week':
+                if (format === 'long') {
+                    const first = from.toLocaleDateString(lang, { day: 'numeric', month: 'short' });
+                    // The year is said once, unless the week lies in two of them
+                    return `${from.getFullYear() === to.getFullYear() ? first : day(from, false)} ${Generic.t('date_to')} ${day(to, false)}`;
+                }
                 return (
                     <>
                         {day(from, false)} &mdash; {day(to, false)}
                     </>
                 );
             case 'month':
-                if (format === 'auto') {
+                if (format === 'auto' || format === 'long') {
                     return from.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
                 }
                 if (format === 'iso') {
@@ -373,67 +453,110 @@ export default class IntervalSelector extends Generic<IntervalSelectorRxData, Vi
         }
     }
 
+    /**
+     * Show another period and go back to the running one
+     *
+     * @param period - the period
+     */
+    private selectPeriod(period: TimeIntervalType): void {
+        if (period !== this.getTimeInterval()) {
+            this.setTimeInterval(period);
+            this.setTimeStart(0);
+        }
+    }
+
+    /**
+     * The buttons in the colors of the theme, without a background of their own
+     *
+     * @param from - first moment of the shown period
+     * @param to - last moment of the shown period
+     */
+    private renderModern(from: Date, to: Date): React.JSX.Element {
+        const look = getLook(this.props.context.theme, this.props.context.themeType === 'dark');
+        const periods = this.getPeriods();
+        const current = this.getTimeInterval();
+        const isNow = !this.getTimeStart();
+
+        return (
+            <div style={{ ...styles.modern, color: look.text }}>
+                <div style={styles.modernPeriod}>
+                    <button
+                        type="button"
+                        style={styles.modernArrow}
+                        title={Generic.t('previous_period')}
+                        aria-label={Generic.t('previous_period')}
+                        onClick={() => this.shiftPeriod(from, -1)}
+                    >
+                        <NavigateBeforeIcon />
+                    </button>
+                    <span
+                        style={styles.modernName}
+                        aria-live="polite"
+                    >
+                        {this.renderPeriodName(from, to)}
+                    </span>
+                    <button
+                        type="button"
+                        style={{ ...styles.modernArrow, ...(isNow ? { opacity: 0.3, cursor: 'default' } : undefined) }}
+                        title={Generic.t('next_period')}
+                        aria-label={Generic.t('next_period')}
+                        disabled={isNow}
+                        onClick={() => this.shiftPeriod(from, 1)}
+                    >
+                        <NavigateNextIcon />
+                    </button>
+                    {this.state.rxData.hideNow || isNow ? null : (
+                        <button
+                            type="button"
+                            style={{ ...styles.modernButton, background: look.plate, color: look.text }}
+                            onClick={() => this.setTimeStart(0)}
+                        >
+                            {Generic.t('now')}
+                        </button>
+                    )}
+                </div>
+                {periods.length > 1 ? (
+                    <div
+                        style={{ ...styles.modernGroup, background: look.tile }}
+                        role="group"
+                    >
+                        {periods.map(period => (
+                            <button
+                                key={period}
+                                type="button"
+                                aria-pressed={period === current}
+                                style={{
+                                    ...styles.modernButton,
+                                    background: period === current ? look.idle : 'none',
+                                    color: period === current ? look.text : look.secondary,
+                                    fontWeight: period === current ? 500 : 400,
+                                }}
+                                onClick={() => this.selectPeriod(period)}
+                            >
+                                {Generic.t(period)}
+                            </button>
+                        ))}
+                    </div>
+                ) : null}
+            </div>
+        );
+    }
+
     renderWidgetBody(props: RxRenderWidgetProps): React.JSX.Element | React.JSX.Element[] | null {
         super.renderWidgetBody(props);
 
         const interval = getFromToTime(this.getTimeStart(), this.getTimeInterval());
         const periods = this.getPeriods();
+        const modern = this.state.rxData.look === 'modern';
 
+        // The element itself is the same for both looks: other widgets find the selector by it
         const content = (
             <div
                 style={styles.contentContainer}
                 className="time-selector"
                 ref={this.refTimeSelector}
             >
-                <div style={styles.content}>
-                    <span style={styles.periodName}>{this.renderPeriodName(interval.from, interval.to)}</span>
-                    <Tooltip title={Generic.t('previous_period')}>
-                        <IconButton onClick={() => this.shiftPeriod(interval.from, -1)}>
-                            <NavigateBeforeIcon />
-                        </IconButton>
-                    </Tooltip>
-                    <Tooltip title={Generic.t('next_period')}>
-                        <span>
-                            <IconButton
-                                disabled={!this.getTimeStart()}
-                                onClick={() => this.shiftPeriod(interval.from, 1)}
-                            >
-                                <NavigateNextIcon />
-                            </IconButton>
-                        </span>
-                    </Tooltip>
-                    {this.state.rxData.hideNow ? null : (
-                        <Button
-                            variant="contained"
-                            color="grey"
-                            disabled={!this.getTimeStart()}
-                            onClick={() => this.setTimeStart(0)}
-                            style={styles.nowButton}
-                        >
-                            {Generic.t('now')}
-                        </Button>
-                    )}
-                    {periods.length > 1 ? (
-                        <ButtonGroup>
-                            {periods.map(period => (
-                                <Button
-                                    key={period}
-                                    variant="contained"
-                                    color={period === this.getTimeInterval() ? 'primary' : 'grey'}
-                                    onClick={() => {
-                                        if (period === this.getTimeInterval()) {
-                                            return;
-                                        }
-                                        this.setTimeInterval(period);
-                                        this.setTimeStart(0);
-                                    }}
-                                >
-                                    {Generic.t(period)}
-                                </Button>
-                            ))}
-                        </ButtonGroup>
-                    ) : null}
-                </div>
+                {modern ? this.renderModern(interval.from, interval.to) : this.renderClassic(interval, periods)}
             </div>
         );
 
@@ -442,5 +565,61 @@ export default class IntervalSelector extends Generic<IntervalSelectorRxData, Vi
         }
 
         return this.wrapContent(content, null, { textAlign: 'center', padding: 0, height: '100%' });
+    }
+
+    /**
+     * The buttons as they have always been
+     *
+     * @param interval - first and last moment of the shown period
+     * @param interval.from - first moment
+     * @param interval.to - last moment
+     * @param periods - the periods to choose from
+     */
+    private renderClassic(interval: { from: Date; to: Date }, periods: TimeIntervalType[]): React.JSX.Element {
+        return (
+            <div style={styles.content}>
+                <span style={styles.periodName}>{this.renderPeriodName(interval.from, interval.to)}</span>
+                <Tooltip title={Generic.t('previous_period')}>
+                    <IconButton onClick={() => this.shiftPeriod(interval.from, -1)}>
+                        <NavigateBeforeIcon />
+                    </IconButton>
+                </Tooltip>
+                <Tooltip title={Generic.t('next_period')}>
+                    <span>
+                        <IconButton
+                            disabled={!this.getTimeStart()}
+                            onClick={() => this.shiftPeriod(interval.from, 1)}
+                        >
+                            <NavigateNextIcon />
+                        </IconButton>
+                    </span>
+                </Tooltip>
+                {this.state.rxData.hideNow ? null : (
+                    <Button
+                        variant="contained"
+                        color="grey"
+                        disabled={!this.getTimeStart()}
+                        onClick={() => this.setTimeStart(0)}
+                        style={styles.nowButton}
+                    >
+                        {Generic.t('now')}
+                    </Button>
+                )}
+                {periods.length > 1 ? (
+                    <ButtonGroup>
+                        {periods.map(period => (
+                            <Button
+                                key={period}
+                                variant="contained"
+                                color={period === this.getTimeInterval() ? 'primary' : 'grey'}
+                                onClick={() => this.selectPeriod(period)}
+                            >
+                                {Generic.t(period)}
+                            </Button>
+                        ))}
+                    </ButtonGroup>
+                ) : null}
+            </div>
+        );
     }
 }

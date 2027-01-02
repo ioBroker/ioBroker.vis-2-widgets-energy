@@ -1,14 +1,19 @@
 # Energie-Widgets für vis-2
 
-Acht Widgets für Energie-Dashboards: ein animiertes Energieflussdiagramm, drei Diagramme über History- und
-Live-Werte, eine Zeitraumauswahl, der die Diagramme folgen, zwei Ringe für Autarkie und Eigenverbrauch, eine
-Batteriespeicher-Anzeige und ein Diagramm der stündlichen Börsenpreise.
+Dreizehn Widgets für Energie-Dashboards: der Energiefluss als Zeichnung, Diagramme über History- und Live-Werte,
+eine Zeitraumauswahl, der die anderen folgen, Summen und Kosten, Autarkie, Batteriespeicher und die stündlichen
+Börsenpreise.
 
 | Widget                                             | Wofür                                                                |
 | -------------------------------------------------- | --------------------------------------------------------------------- |
 | [Verteilung](distribution.md)                       | Animiertes Flussdiagramm: Netz, PV, Wallbox, Wärmepumpe um das Haus    |
+| [Energiefluss](energy-flow.md)                      | Solar, Netz, Batterie, Haus und die Verbraucher dahinter, jetzt oder über einen Zeitraum |
+| [Wohin der Strom geht](energy-sankey.md)            | Bänder von den Quellen über das Haus zu den Verbrauchern               |
+| [Energiesummen](energy-table.md)                    | Tabelle mit Menge und Kosten je Quelle                                 |
+| [Kachel](value-tile.md)                             | Ein Wert mit zweiter Zeile und Balken                                  |
+| [Leistungsverlauf](power-chart.md)                  | Die Leistung mehrerer Geräte über den Tag                              |
 | [Verbrauch](consumption.md)                         | Balken-/Liniendiagramm eines Zeitraums aus einer History-Instanz       |
-| [Verbrauchsvergleich](consumption-comparison.md)    | Balken- oder Kuchendiagramm mit Live-Werten mehrerer Geräte            |
+| [Verbrauchsvergleich](consumption-comparison.md)    | Mehrere Geräte als Balken, Kuchen oder Liste                           |
 | [Intervallwähler](interval-selector.md)             | Tag / Woche / Monat / Jahr, dem die anderen Widgets folgen             |
 | [Autarkie](self-sufficiency.md)                     | Zwei Ringe: Autarkiegrad und Eigenverbrauch                            |
 | [Batteriespeicher](battery.md)                      | Ladezustand, Lade-/Entladeleistung, Restlaufzeit                       |
@@ -21,8 +26,9 @@ Batteriespeicher-Anzeige und ein Diagramm der stündlichen Börsenpreise.
   beide müssen zusammenpassen: ein vis-2 auf React 19 überspringt Widget-Sets, die für React 18 gebaut wurden
   (mit einer Meldung im Log), und ein vis-2 auf React 18 kann dieses hier nicht darstellen. Aktualisieren Sie
   vis-2 zusammen mit diesem Adapter.
-- Eine **History-Instanz** (`history`, `sql` oder `influxdb`) nur für [Verbrauch](consumption.md) und für
-  [Energiekosten](energy-costs.md) im Modus „Summe aus der History“. Alles andere arbeitet mit Live-Werten.
+- Eine **History-Instanz** (`history`, `sql` oder `influxdb`) nur für [Verbrauch](consumption.md), für den
+  [Leistungsverlauf](power-chart.md) und für alle Widgets im Modus „Summe aus der History“. Alles andere arbeitet
+  mit Live-Werten.
   Verwendet wird die Standard-History-Instanz aus den Systemeinstellungen.
 
 ## Begriffe, die in mehreren Widgets vorkommen
@@ -44,8 +50,8 @@ Widgets behandeln das als „nicht konfiguriert“, damit eine halb ausgefüllte
 
 ### Der Zeitraum
 
-[Verbrauch](consumption.md) und [Energiekosten](energy-costs.md) brauchen einen Zeitraum. Es gibt drei Wege,
-ihnen einen zu geben, und sie werden in dieser Reihenfolge versucht:
+[Verbrauch](consumption.md) und alle Widgets, die auf „Summe aus der History“ stehen, brauchen einen Zeitraum. Es
+gibt drei Wege, ihnen einen zu geben, und sie werden in dieser Reihenfolge versucht:
 
 1. **Ein Widget** — im Attribut *Widget zur Zeitintervallauswahl* einen
    [Intervallwähler](interval-selector.md) auswählen. Das ist der Normalfall, und mehrere Diagramme können
@@ -53,6 +59,13 @@ ihnen einen zu geben, und sie werden in dieser Reihenfolge versucht:
 2. **Zwei Objekt-IDs** — *OID starten* enthält den Beginn als Zeitstempel, *Intervall-OID* eines von `day`,
    `week`, `month`, `year`. Praktisch, wenn ein Skript den Zeitraum bestimmt.
 3. **Nichts** — dann folgt das Widget dem Zeitraum der ganzen Ansicht, den vis-2 für alle Widgets darin führt.
+
+### Summe aus der History
+
+In diesem Modus braucht ein Widget **Zählerstände**: Datenpunkte, die nur wachsen und aufgezeichnet werden. Gezeigt
+wird, was im Zeitraum dazugekommen ist. So kann dieselbe Seite einen Tag, einen Monat oder ein Jahr zeigen, ohne dass
+es dafür eigene Datenpunkte gibt. Mehrere Widgets mit denselben Zählern lesen sie nur einmal. Der laufende Zeitraum
+wird alle fünf Minuten neu gelesen, und früher, wenn ein Zähler sich ändert.
 
 ### Ohne Rahmen
 

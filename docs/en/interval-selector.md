@@ -37,8 +37,11 @@ into it.
 | Field             | Meaning                                                                             |
 | ----------------- | ------------------------------------------------------------------------------------ |
 | Offer day / week / month / year | Which buttons the selector has. If none is selected, all four are shown. |
+| Look              | *Classic* or *Modern*. Modern takes the colors of the theme and also fits a dark page |
 | Hide "Now" button | Hides the button that jumps back to the running period                               |
-| Date format       | `24.09.2026`, `09/24/2026`, `2026-09-24` or the language of the user                 |
+| Date format       | `24.09.2026`, `09/24/2026`, `2026-09-24`, the language of the user, or in words: `Thu, Sep 24` |
+
+![Modern look](../../img/timeSelectorModern.png)
 
 ## Weeks start on Monday
 

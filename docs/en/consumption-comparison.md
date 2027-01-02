@@ -3,8 +3,9 @@
 ![Energy comparison](../../img/comparison.png)
 ![Pie chart](../../img/pie.png)
 
-Compares the **current values** of several data points against each other — as a bar chart for a ranking, or as
-a pie chart for the shares of a whole. No history instance is needed; the values are read live.
+Compares several data points with each other: as a bar chart or a list for a ranking, or as a pie chart for the shares of
+a whole. Without further settings these are the **current values**, and no history instance is needed. With meter
+readings the widget can also show a period.
 
 ## Configuration
 
@@ -13,7 +14,8 @@ a pie chart for the shares of a whole. No history instance is needed; the values
 | Field                 | Meaning                                                             |
 | --------------------- | -------------------------------------------------------------------- |
 | Without frame / Name  | Card and title                                                        |
-| Type                  | Bar chart or pie chart                                                |
+| Type                  | Bars, pie or list with bars                                           |
+| Where the energy comes from | *Value of the data point*, or *Sum from the history* for meter readings over the [selected period](README.md#the-period) |
 | Devices count         | How many data points are compared, at least 2                         |
 | Sorting               | As configured, largest first or smallest first                        |
 | Decimals              | Decimals of the values in the tooltip and in the labels               |
@@ -39,6 +41,20 @@ a pie chart for the shares of a whole. No history instance is needed; the values
 | Legend height    | How much of the height the legend takes, in percent                      |
 | Hide labels      | Do not write the percentages into the segments                           |
 | Label precision  | Decimals of those percentages                                            |
+
+### List with bars
+
+![List with bars](../../img/comparisonList.png)
+
+Name, bar and value in one line, without an axis. That leaves more room than the bar chart if there are many devices or
+if the widget is small. The only setting is the *Font size*.
+
+### Other
+
+| Field            | Meaning                                                                          |
+| ---------------- | --------------------------------------------------------------------------------- |
+| Total OID        | Optional. Data point with the total, e.g. the consumption of the house             |
+| Name of the rest | What the devices do not explain of the total. It stands at the end                 |
 
 ### Level 1 … n
 

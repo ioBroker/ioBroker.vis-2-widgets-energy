@@ -37,8 +37,11 @@ Dashboard verschieben.
 | Feld                                | Bedeutung                                                                   |
 | ----------------------------------- | ---------------------------------------------------------------------------- |
 | Tag / Woche / Monat / Jahr anbieten | Welche Schaltflächen der Wähler hat. Ist keine gewählt, werden alle vier gezeigt. |
+| Aussehen                            | *Klassisch* oder *Modern*. Modern nimmt die Farben des Themas und passt auch zu einer dunklen Seite |
 | „Jetzt“-Schaltfläche ausblenden     | Versteckt die Schaltfläche, die zum laufenden Zeitraum zurückspringt          |
-| Datumsformat                        | `24.09.2026`, `09/24/2026`, `2026-09-24` oder die Sprache des Benutzers       |
+| Datumsformat                        | `24.09.2026`, `09/24/2026`, `2026-09-24`, die Sprache des Benutzers oder in Worten: `Do., 24. Sept.` |
+
+![Modernes Aussehen](../../img/timeSelectorModern.png)
 
 ## Wochen beginnen am Montag
 
