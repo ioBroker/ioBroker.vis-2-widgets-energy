@@ -66,6 +66,9 @@ adapter.
 -->
 
 ## Changelog
+### **WORK IN PROGRESS**
+* (@GermanBluefox) Updated the packages and the build of the widgets
+
 ### 3.2.0 (2027-01-02)
 * (@GermanBluefox) New widget "Energy flow": solar, battery and grid around the house with the consumers behind it, for the power of this moment or for a day, week, month or year
 * (@GermanBluefox) New widget "Where the energy goes": bands from the sources to the house and on to the consumers

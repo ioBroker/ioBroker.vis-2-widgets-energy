@@ -165,7 +165,7 @@ The `2.0.0` release (shipped 2026-08) was a breaking one: the comparison widget 
 
 `Distribution` still carries that auto-conversion (a `Wh` datapoint is divided by 1000), on purpose — it is opt-out per widget via the `rawValues` attribute instead of a second breaking change. The unit label now follows the division, so a divided value is shown as `kWh` and no longer as `Wh`.
 
-`3.0.0` was breaking again: with react 19 / MUI 9 the set cannot be loaded by a vis-2 that still runs on react 18. 3.0.0 and 3.0.1 were tagged but never reached npm, because `adapter-tests` failed and `deploy` depends on it; the first 3.x on npm is 3.0.2 (2026-10-26). Current published version is `3.0.3`.
+`3.0.0` was breaking again: with react 19 / MUI 9 the set cannot be loaded by a vis-2 that still runs on react 18. 3.0.0 and 3.0.1 were tagged but never reached npm, because `adapter-tests` failed and `deploy` depends on it; the first 3.x on npm is 3.0.2 (2026-10-26).
 
 Two things that went wrong while releasing:
 
