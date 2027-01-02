@@ -3,6 +3,19 @@
     "name": "vis-2-widgets-energy",
     "version": "3.2.0",
     "news": {
+      "NEXT": {
+        "en": "Updated the packages and the build of the widgets",
+        "de": "Pakete und Build der Widgets aktualisiert",
+        "ru": "Обновлены пакеты и сборка виджетов",
+        "pt": "Pacotes e compilação dos widgets atualizados",
+        "nl": "Pakketten en build van de widgets bijgewerkt",
+        "fr": "Mise à jour des paquets et de la compilation des widgets",
+        "it": "Aggiornati i pacchetti e la compilazione dei widget",
+        "es": "Actualizados los paquetes y la compilación de los widgets",
+        "pl": "Zaktualizowano pakiety i proces budowania widżetów",
+        "uk": "Оновлено пакети та збірку віджетів",
+        "zh-cn": "更新了软件包和小部件的构建"
+      },
       "3.2.0": {
         "en": "New widget \"Energy flow\": solar, battery and grid around the house with the consumers behind it, for the power of this moment or for a day, week, month or year\nNew widget \"Where the energy goes\": bands from the sources to the house and on to the consumers\nNew widget \"Energy totals\": a table with the amount and the costs of every source\nNew widget \"Value tile\": one value with a second line and a bar\nNew widget \"Power over the day\": the power of several devices in one chart\nConsumption comparison widget: added the type \"List with bars\", the rest that no device measured and the sum from the history\nSelf-sufficiency widget: follows the selected period if the data points are meters, and can explain its numbers\nInterval selector widget: added a modern look that fits a dark theme, and the date in words\nBattery widget: added the reserve at which the inverter stops discharging",
         "de": "Neues Widget \"Energiefluss\": Solar, Batterie und Netz rund um das Haus mit den Verbrauchern dahinter, für die aktuelle Leistung oder für einen Tag, eine Woche, einen Monat oder ein Jahr\nNeues Widget \"Wohin der Strom geht\": Bänder von den Quellen über das Haus zu den Verbrauchern\nNeues Widget \"Energiesummen\": eine Tabelle mit Menge und Kosten jeder Quelle\nNeues Widget \"Kachel\": ein Wert mit zweiter Zeile und Balken\nNeues Widget \"Leistungsverlauf\": die Leistung mehrerer Geräte in einem Diagramm\nVerbrauchsvergleich: neuer Typ \"Liste mit Balken\", der Rest, den kein Gerät gemessen hat, und die Summe aus der History\nAutarkie: folgt dem gewählten Zeitraum, wenn die Datenpunkte Zähler sind, und kann seine Zahlen erklären\nIntervallwähler: modernes Aussehen, das zu einem dunklen Thema passt, und das Datum in Worten\nBatteriespeicher: die Reserve, bei der der Wechselrichter das Entladen beendet, ist einstellbar",
