@@ -66,13 +66,7 @@ adapter.
 -->
 
 ## Changelog
-### 3.1.0 (2027-01-02)
-* (@GermanBluefox) Consumption widget: the bars of a year are real calendar months now. The year was split into twelve equally long parts, so February was labelled "Jan" and contained some days of March. Needs history 5.2.0, sql 4.3.0 or influxdb 5.2.3
-* (@GermanBluefox) Consumption widget: the day on which the clock is changed has 23 or 25 bars, and the days after it start at midnight
-* (@GermanBluefox) Consumption widget: the labels of the y-axis show the decimals they need instead of the same whole number several times
-* (@GermanBluefox) Consumption widget: weekdays and months are shown in the language of vis-2
-* (@GermanBluefox) Consumption widget: no white flash while the data is being read, and the unit above the y-axis is no longer cut off without the legend
-* (@GermanBluefox) Consumption widget: added the corner radius of the bars. Existing bars stay square until it is set
+### **WORK IN PROGRESS**
 * (@GermanBluefox) New widget "Energy flow": solar, battery and grid around the house with the consumers behind it, for the power of this moment or for a day, week, month or year
 * (@GermanBluefox) New widget "Where the energy goes": bands from the sources to the house and on to the consumers
 * (@GermanBluefox) New widget "Energy totals": a table with the amount and the costs of every source
@@ -82,6 +76,14 @@ adapter.
 * (@GermanBluefox) Self-sufficiency widget: follows the selected period if the data points are meters, and can explain its numbers
 * (@GermanBluefox) Interval selector widget: added a modern look that fits a dark theme, and the date in words
 * (@GermanBluefox) Battery widget: added the reserve at which the inverter stops discharging
+
+### 3.1.0 (2027-01-02)
+* (@GermanBluefox) Consumption widget: the bars of a year are real calendar months now. The year was split into twelve equally long parts, so February was labelled "Jan" and contained some days of March. Needs history 5.2.0, sql 4.3.0 or influxdb 5.2.3
+* (@GermanBluefox) Consumption widget: the day on which the clock is changed has 23 or 25 bars, and the days after it start at midnight
+* (@GermanBluefox) Consumption widget: the labels of the y-axis show the decimals they need instead of the same whole number several times
+* (@GermanBluefox) Consumption widget: weekdays and months are shown in the language of vis-2
+* (@GermanBluefox) Consumption widget: no white flash while the data is being read, and the unit above the y-axis is no longer cut off without the legend
+* (@GermanBluefox) Consumption widget: added the corner radius of the bars. Existing bars stay square until it is set
 
 ### 3.0.3 (2026-10-26)
 * (@GermanBluefox) Distribution widget: feed-in reported by a separate power line return OID now shows the moving dot from home to the grid and the green circle, like a negative power line value does (#227)
