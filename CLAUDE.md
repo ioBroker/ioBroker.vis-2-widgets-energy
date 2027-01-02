@@ -41,6 +41,7 @@ Widget dev server (from `src-widgets/`): `npm start` — Vite on **port 4173**. 
 
 `@module-federation/vite` is pinned to exactly `1.26.2`: with 1.26.3 the build succeeds, but vis-2 cannot load the set
 (`Cannot read properties of undefined (reading 'forwardRef')`), because the chunks no longer wait for the shared modules.
+That only happens together with `vite-plugin-top-level-await`: without that plugin the set of 1.26.3 loads, too.
 The widget test did not notice, as it passed with an empty palette; it now demands every widget of `components` in
 `io-package.json`. Before raising the plugin, run that test and look for `could not be loaded` in its output.
 
