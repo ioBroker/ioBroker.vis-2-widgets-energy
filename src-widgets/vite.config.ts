@@ -3,7 +3,6 @@ import react from '@vitejs/plugin-react';
 import { federation } from '@module-federation/vite';
 import { moduleFederationShared } from '@iobroker/types-vis-2/modulefederation.vis.config';
 import { readFileSync } from 'node:fs';
-import topLevelAwait from 'vite-plugin-top-level-await';
 
 // The shared modules come from @iobroker/types-vis-2, so this widget set always uses exactly the copies that the
 // vis-2 host provides: react, react-dom, the JSX runtime, @emotion/react, @mui/private-theming,
@@ -41,10 +40,6 @@ const config = {
             remotes: {},
             shared: moduleFederationShared(pack),
             dts: false,
-        }),
-        topLevelAwait({
-            promiseExportName: '__tla',
-            promiseImportName: (i: number): string => `__tla_${i}`,
         }),
         react(),
     ],
