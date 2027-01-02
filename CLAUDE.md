@@ -6,18 +6,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 An ioBroker adapter of type `visualization-widgets` (`onlyWWW: true`, `mode: none`) — it ships **no runtime Node.js code**. Everything it delivers is a set of React widgets that the `vis-2` adapter loads at runtime via **Vite module federation** (`@module-federation/vite`).
 
-Eight widgets:
+Thirteen widgets:
 
 - `Distribution` — animated SVG energy flow diagram
 - `Consumption` — echarts chart over history data
-- `ConsumptionComparison` — bar or pie chart over live values
+- `ConsumptionComparison` — bars, pie or list over live values or over a period
 - `IntervalSelector` — day/week/month/year period picker that other widgets subscribe to
 - `SelfSufficiency` — two hand-drawn SVG ring gauges (autarky / self-consumption quota)
 - `Battery` — hand-drawn SVG battery symbol with SoC, power and remaining time
 - `EnergyCosts` — kWh × price ± base fee and feed-in revenue, value-based or read from history
 - `DynamicPrice` — echarts bar chart of hourly exchange prices, parses the JSON arrays of tibberlink/awattar/epex-spot
+- `EnergyFlow` — SVG drawing of solar, grid, battery and house with the consumers behind it
+- `EnergySankey` — SVG bands from the sources to the house and on to the consumers
+- `EnergyTable` — amount and costs per source with a total
+- `ValueTile` — one value with a second line and a bar
+- `PowerChart` — echarts line chart of the power of several devices
 
-Shared, non-widget modules in `src-widgets/src/`: `Utils.ts` (pure helpers: period maths, number/arc formatting), `History.ts` (bucketed history reads), `Bars.ts` (round ends of the bars), `TimeWidget.ts` (the interval-selector handshake), `SizeWatcher.ts` (ResizeObserver wrapper for the chart widgets).
+Shared, non-widget modules in `src-widgets/src/`: `Utils.ts` (pure helpers: period maths, number/arc formatting), `History.ts` (bucketed history reads), `Bars.ts` (round ends of the bars), `Totals.ts` (the energy of a period, shared between the widgets), `Flows.ts` (which way the energy took), `flowLayout.ts` and `sankeyLayout.ts` (pure geometry), `Format.ts` (values with units, measuring text), `Look.ts` (colors for dark and light pages), `Icons.ts` (default symbols, tinting), `TimeWidget.ts` (the interval-selector handshake), `SizeWatcher.ts` (ResizeObserver wrapper for the chart widgets).
 
 ## Commands
 
@@ -35,7 +40,7 @@ npm test          # mocha; boots js-controller + web + vis-2 and a headless brow
 
 Widget dev server (from `src-widgets/`): `npm start` — Vite on **port 4173**. `npm run i18n` scans the sources for used translation keys and reports missing/unused entries in `src/i18n/*.json`.
 
-`npm test` requires `widgets/` to exist, so run `npm run build` first. `npm run test:unit` (`test/history.test.js` and `test/bars.test.js`, no build and no ioBroker needed) checks the borders of the bars, the history read and the round ends of the bars; it loads the TypeScript sources with `tsx`. The widgets themselves have a single test file with a single case (`test/widgets.test.js`) that adds every widget from the palette and screenshots it into `tmp/screenshots/`; narrow it with `npx mocha ./test/widgets.test.js --grep "Check all widgets"`.
+`npm test` requires `widgets/` to exist, so run `npm run build` first. `npm run test:unit` (`test/history.test.js`, `test/bars.test.js` and `test/energy.test.js`, no build and no ioBroker needed) checks the borders of the bars, the history read, the round ends of the bars, the ways of the energy and the layouts; it loads the TypeScript sources with `tsx`. The widgets themselves have a single test file with a single case (`test/widgets.test.js`) that adds every widget from the palette and screenshots it into `tmp/screenshots/`; narrow it with `npx mocha ./test/widgets.test.js --grep "Check all widgets"`.
 
 **The test refuses to run when an ioBroker instance is already running on the machine** ("Cannot initiate the first run of test, because one instance of application is running on this PC") — and it still exits 0, so a green exit code is not proof that the test ran. Check the output for the actual mocha summary.
 
@@ -90,7 +95,7 @@ Data access inside a widget: resolved attributes live in `this.state.rxData`; su
 
 ### Cross-widget time synchronization
 
-`Consumption` and `ConsumptionComparison` need the period selected in `IntervalSelector`. Two channels exist:
+`Consumption`, `PowerChart` and everything based on `PeriodWidget` need the period selected in `IntervalSelector`. Two channels exist:
 
 1. **Global vis-2 context** — `this.props.context.timeStart` / `timeInterval` with `setTimeStart` / `setTimeInterval`. Used when the selector has no OIDs bound.
 2. **Direct DOM handshake** — `IntervalSelector` renders a `div.time-selector` and attaches `_addEventHandler` / `_removeEventHandler` to that DOM node in `propertiesUpdate()`. A consumer configured with the `timeWidget` attribute looks the node up by widget id and subscribes. Callbacks receive `('update', {start, interval})` or `('unmount')`.
@@ -98,6 +103,15 @@ Data access inside a widget: resolved attributes live in `this.state.rxData`; su
 Because widget mount order is not guaranteed, the retry-until-found and the re-subscribe-after-`'unmount'` live in **`TimeWidget.ts`** (`TimeSelectorSubscriber`). A consumer creates one, calls `connect(widgetId)` from `componentDidMount`/`componentDidUpdate` and `destroy()` from `componentWillUnmount`. Do not re-implement that loop per widget — that is how `Consumption` used to do it and it is easy to get silently wrong.
 
 History reads live in **`History.ts`**: `getHistory()` wraps `socket.getHistory()` with a manual timeout because a missing history instance never rejects, and `readSeries()` turns the borders of a period into exactly one value per bucket. `Utils.getFromToTime(timeStart, interval)` derives the from/to bounds — note `getDay() || 7` so weeks start on Monday and Sunday stays in its own week — and `Utils.getIntervalBorders()` the calendar borders of the bars (`new Date(y, m + 1, 0)` for the length of a month; the missing `+ 1` used to give every February 31 bars). Never derive the borders from an equal division of the period: up to 3.0.3 that put the second bar of a year on January 31st. Where the bars are not equally long (the months of a year, a period with a switch of the daylight saving time) the borders go along as the `getHistory` option `intervalBorders`, which `history` 5.2.0, `sql` 4.3.0 and `influxdb` 5.2.3 understand; everywhere else `count` is enough and the request stays as it was. They are not sent for `integral` with the interpolation `none`, because with borders the adapters always interpolate. The `difference` attribute (for monotonically increasing counters) fetches one extra bucket before the range and diffs consecutive samples; the right edge of the **last** bucket is inclusive, otherwise the running hour/day is dropped.
+
+### The base classes of the newer widgets
+
+- **`PeriodWidget`** extends `Generic` for everything that can show either the values of its data points or what its counters added up in a period (attribute `source`, the same names as in `EnergyCosts`). A widget implements `getCounters()`, asks `readEnergy(oid, factor)` for every number and puts `getSourceField()` and `getPeriodGroup()` into its `visAttrs`. Changing the period, the live update, outdated answers (`isOutdated()`) and the interval selector are done there. `SelfSufficiency`, `ConsumptionComparison`, `EnergyTable` and `ValueTile` use it directly. `Consumption` and `EnergyCosts` are older and still carry their own copy.
+- **`BalanceWidget`** extends `PeriodWidget` with solar, grid, battery, house and consumers for `EnergyFlow` and `EnergySankey`.
+
+Totals go through `Totals.readPeriodTotal()`: a page asks for the same counters several times, so an answer is shared for 30 seconds and at most three requests are under way at once, because a request that waits in the history adapter would run into the deadline of `getHistory()`. A day is read in **one** bucket on purpose: with hourly ones a counter that is logged on change has no value in the hour before midnight and the first increment of the day is lost.
+
+`Flows.splitFlows()` is the only place that decides which way the energy took. SVG texts are measured with a canvas in the font of the page (`getTextWidth()`), an estimate per character was off by 10 % with the font of the modern themes. Backgrounds of tiles are transparent, as the widget does not know what it lies on; that is also why the numbers on the lines of `EnergyFlow` stand in a gap (`cutWay()`) and not on a label with a background.
 
 The corner radius of `Consumption` (`barRadius`) goes through **`Bars.ts`**, because echarts only rounds single pieces: `getBarShapes()` picks the outermost piece of every stacked bar and leaves out an outermost piece thinner than 1.5 pixels. The legend and the toolbox change which piece that is without a render of the widget, so `Consumption.chartEvents` computes the shapes again from `chart.getOption()`. With the radius 0 the option of the chart is the same as without the attribute.
 

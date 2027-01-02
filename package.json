@@ -39,7 +39,7 @@
   "scripts": {
     "check": "cd src-widgets && tsc",
     "test:package": "mocha test/package.test.js --exit",
-    "test:unit": "mocha test/history.test.js test/bars.test.js --exit",
+    "test:unit": "mocha test/history.test.js test/bars.test.js test/energy.test.js --exit",
     "test:integration": "mocha test/widgets.test.js --exit",
     "prepublishOnly": "npm run build",
     "lint": "eslint -c eslint.config.mjs",

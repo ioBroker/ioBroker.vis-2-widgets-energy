@@ -3,9 +3,9 @@
 ![Energievergleich](../../img/comparison.png)
 ![Kuchendiagramm](../../img/pie.png)
 
-Vergleicht die **aktuellen Werte** mehrerer Datenpunkte miteinander — als Balkendiagramm für eine Rangfolge
-oder als Kuchendiagramm für die Anteile an einem Ganzen. Eine History-Instanz wird nicht gebraucht, die Werte
-werden live gelesen.
+Vergleicht mehrere Datenpunkte miteinander: als Balkendiagramm oder Liste für eine Rangfolge oder als Kuchendiagramm
+für die Anteile an einem Ganzen. Ohne weitere Einstellung sind es die **aktuellen Werte**, und eine History-Instanz wird
+nicht gebraucht. Mit Zählerständen kann das Widget auch einen Zeitraum zeigen.
 
 ## Konfiguration
 
@@ -14,7 +14,8 @@ werden live gelesen.
 | Feld                | Bedeutung                                                      |
 | ------------------- | ---------------------------------------------------------------- |
 | Ohne Rahmen / Name  | Karte und Titel                                                  |
-| Typ                 | Balken- oder Kuchendiagramm                                      |
+| Typ                 | Balken, Kuchen oder Liste mit Balken                             |
+| Woher die Energiemenge kommt | *Wert des Datenpunkts*, oder *Summe aus der History* für Zählerstände über den [gewählten Zeitraum](README.md#der-zeitraum) |
 | Geräte zählen       | Wie viele Datenpunkte verglichen werden, mindestens 2            |
 | Sortierung          | Wie konfiguriert, größter Wert zuerst oder kleinster zuerst      |
 | Nachkommastellen    | Nachkommastellen der Werte in Tooltip und Beschriftungen         |
@@ -40,6 +41,20 @@ werden live gelesen.
 | Höhe der Legende  | Wie viel der Höhe die Legende einnimmt, in Prozent                      |
 | Versteckte Etiketten | Die Prozentwerte nicht in die Segmente schreiben                     |
 | Etikettenpräzision| Nachkommastellen dieser Prozentwerte                                    |
+
+### Liste mit Balken
+
+![Liste mit Balken](../../img/comparisonList.png)
+
+Name, Balken und Wert in einer Zeile, ohne Achse. Das braucht weniger Platz als das Balkendiagramm, wenn es viele
+Geräte sind oder das Widget klein ist. Einzige Einstellung ist die *Schriftgröße*.
+
+### Übrige
+
+| Feld              | Bedeutung                                                                        |
+| ----------------- | --------------------------------------------------------------------------------- |
+| Gesamt-OID        | Optional. Datenpunkt mit der Gesamtmenge, z. B. der Hausverbrauch                  |
+| Name für den Rest | Was die Geräte von der Gesamtmenge nicht erklären. Es steht am Ende                |
 
 ### Ebene 1 … n
 

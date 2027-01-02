@@ -1,17 +1,18 @@
 import React from 'react';
 
-import type { RxRenderWidgetProps, RxWidgetInfo, VisRxData, VisRxWidgetState, WidgetData } from '@iobroker/types-vis-2';
+import type { RxRenderWidgetProps, RxWidgetInfo, WidgetData } from '@iobroker/types-vis-2';
 
 import Generic from './Generic';
-import { cleanOid, describeArc, formatNumber, toNumber } from './Utils';
+import PeriodWidget, { type PeriodRxData, type PeriodState } from './PeriodWidget';
+import { cleanOid, describeArc, formatNumber } from './Utils';
 import { SizeWatcher } from './SizeWatcher';
 
-interface SelfSufficiencyState extends VisRxWidgetState {
+interface SelfSufficiencyState extends PeriodState {
     width?: number;
     height?: number;
 }
 
-interface SelfSufficiencyRxData extends VisRxData {
+interface SelfSufficiencyRxData extends PeriodRxData {
     noCard: boolean;
     widgetTitle: string;
     show: 'both' | 'autarky' | 'selfConsumption';
@@ -20,6 +21,7 @@ interface SelfSufficiencyRxData extends VisRxData {
     autarkyColor: string;
     selfConsumptionColor: string;
     trackColor: string;
+    showHints: boolean;
     showValues: boolean;
     unit: string;
 
@@ -79,7 +81,20 @@ const styles: Record<string, React.CSSProperties> = {
         overflow: 'hidden',
         textOverflow: 'ellipsis',
         maxWidth: '100%',
+        textAlign: 'center',
         opacity: 0.8,
+    },
+    gaugeHint: {
+        opacity: 0.7,
+        lineHeight: 1.3,
+        // Wider than the ring, as the sentence hardly fits under a small one
+        width: '100%',
+        maxWidth: 190,
+        textAlign: 'center',
+        display: '-webkit-box',
+        WebkitLineClamp: 2,
+        WebkitBoxOrient: 'vertical',
+        overflow: 'hidden',
     },
     values: {
         display: 'grid',
@@ -109,7 +124,12 @@ function getFontSize(width: number, height: number): number {
     return Math.min(Math.max(Math.round(Math.min(width, height) / 16), 10), 20);
 }
 
-class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyState> {
+/** Text size of the sentence under a caption */
+function getHintFontSize(captionFontSize: number): number {
+    return Math.max(Math.round(captionFontSize * 0.85), 10);
+}
+
+class SelfSufficiency extends PeriodWidget<SelfSufficiencyRxData, SelfSufficiencyState> {
     private readonly refContent: React.RefObject<HTMLDivElement | null> = React.createRef();
 
     private readonly sizeWatcher = new SizeWatcher((width, height) => {
@@ -141,6 +161,7 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
                             tooltip: 'widget_title_tooltip',
                             hidden: '!!data.noCard',
                         },
+                        PeriodWidget.getSourceField(),
                         {
                             name: 'show',
                             label: 'show',
@@ -152,6 +173,12 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
                                 { value: 'autarky', label: 'autarky' },
                                 { value: 'selfConsumption', label: 'self_consumption' },
                             ],
+                        },
+                        {
+                            name: 'showHints',
+                            label: 'show_hints',
+                            type: 'checkbox',
+                            tooltip: 'show_hints_tooltip',
                         },
                         {
                             name: 'showValues',
@@ -227,27 +254,28 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
                             label: 'single_grid_oid',
                             type: 'checkbox',
                             tooltip: 'single_grid_oid_tooltip',
+                            hidden: (data: WidgetData) => data.source === 'history',
                         },
                         {
                             name: 'grid-oid',
                             label: 'grid_oid',
                             type: 'id',
                             tooltip: 'grid_oid_tooltip',
-                            hidden: (data: WidgetData) => !data.singleGridOid,
+                            hidden: (data: WidgetData) => !data.singleGridOid || data.source === 'history',
                         },
                         {
                             name: 'gridImport-oid',
                             label: 'grid_import_oid',
                             type: 'id',
                             tooltip: 'grid_import_oid_tooltip',
-                            hidden: (data: WidgetData) => !!data.singleGridOid,
+                            hidden: (data: WidgetData) => !!data.singleGridOid && data.source !== 'history',
                         },
                         {
                             name: 'gridExport-oid',
                             label: 'grid_export_oid',
                             type: 'id',
                             tooltip: 'grid_export_oid_tooltip',
-                            hidden: (data: WidgetData) => !!data.singleGridOid,
+                            hidden: (data: WidgetData) => !!data.singleGridOid && data.source !== 'history',
                         },
                         {
                             name: 'gridFactor',
@@ -271,6 +299,7 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
                         },
                     ],
                 },
+                PeriodWidget.getPeriodGroup(),
             ],
             visDefaultStyle: {
                 width: 320,
@@ -308,15 +337,16 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
      * @returns The value, or null when the object ID is not configured or has no value yet
      */
     readValue(field: keyof SelfSufficiencyRxData, factorField: keyof SelfSufficiencyRxData): number | null {
-        const oid = cleanOid(this.state.rxData[field] as string);
-        if (!oid) {
-            return null;
-        }
-        const value = toNumber(this.state.values[`${oid}.val`]);
-        if (value === null) {
-            return null;
-        }
-        return value * (parseFloat(this.state.rxData[factorField] as string) || 1);
+        return this.readEnergy(
+            this.state.rxData[field] as string,
+            parseFloat(this.state.rxData[factorField] as string) || 1,
+        );
+    }
+
+    getCounters(): string[] {
+        return (['production-oid', 'gridImport-oid', 'gridExport-oid', 'consumption-oid'] as const).map(field =>
+            cleanOid(this.state.rxData[field]),
+        );
     }
 
     /**
@@ -332,7 +362,8 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
 
         let gridImport = 0;
         let gridExport = 0;
-        if (this.state.rxData.singleGridOid) {
+        // One data point with both directions makes no sense as a counter
+        if (this.state.rxData.singleGridOid && !this.isHistory()) {
             // One datapoint for both directions: positive is taken from the grid, negative is fed into it
             const grid = this.readValue('grid-oid', 'gridFactor') ?? 0;
             gridImport = Math.max(grid, 0);
@@ -370,6 +401,7 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
      * @param color - color of the filled part
      * @param size - outer diameter in pixels
      * @param captionFontSize - text size of the caption under the ring
+     * @param hint - what the number means, shown under the caption
      * @returns The gauge
      */
     renderGauge(
@@ -378,6 +410,7 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
         color: string,
         size: number,
         captionFontSize: number,
+        hint: string,
     ): React.JSX.Element {
         const thickness = Math.min(Number(this.state.rxData.thickness) || 12, size / 3);
         const radius = (size - thickness) / 2;
@@ -433,6 +466,9 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
                 >
                     {label}
                 </div>
+                {hint ? (
+                    <div style={{ ...styles.gaugeHint, fontSize: getHintFontSize(captionFontSize) }}>{hint}</div>
+                ) : null}
             </div>
         );
     }
@@ -478,13 +514,15 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
 
         const quota = this.getQuota();
         const show = this.state.rxData.show || 'both';
-        const gauges: Array<{ value: number | null; label: string; color: string }> = [];
+        const showHints = !!this.state.rxData.showHints;
+        const gauges: Array<{ value: number | null; label: string; color: string; hint: string }> = [];
 
         if (show === 'both' || show === 'autarky') {
             gauges.push({
                 value: quota.autarky,
                 label: Generic.t('autarky'),
                 color: this.state.rxData.autarkyColor || '#4caf50',
+                hint: showHints ? Generic.t('autarky_hint') : '',
             });
         }
         if (show === 'both' || show === 'selfConsumption') {
@@ -492,6 +530,7 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
                 value: quota.selfConsumption,
                 label: Generic.t('self_consumption'),
                 color: this.state.rxData.selfConsumptionColor || '#ffb300',
+                hint: showHints ? Generic.t('self_consumption_hint') : '',
             });
         }
 
@@ -502,7 +541,9 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
         // value table below it.
         const fontSize = getFontSize(width, height);
         const valuesHeight = this.state.rxData.showValues ? 4 * Math.round(fontSize * 1.35) : 0;
-        const captionHeight = Math.round(fontSize * 1.4);
+        // The hint is a whole sentence and gets two lines
+        const hintHeight = showHints ? Math.ceil(getHintFontSize(fontSize) * 1.3 * 2) + 2 : 0;
+        const captionHeight = Math.round(fontSize * 1.4) + hintHeight;
 
         // Fit the rings into whatever is left: the width has to hold all of them next to each other, the
         // height has to hold one plus its caption and the optional value table
@@ -517,13 +558,13 @@ class SelfSufficiency extends Generic<SelfSufficiencyRxData, SelfSufficiencyStat
         const content = (
             <div
                 ref={this.refContent}
-                style={styles.content}
+                style={{ ...styles.content, opacity: this.isOutdated() ? 0.45 : 1 }}
             >
                 {size > 20 ? (
                     <>
                         <div style={styles.gauges}>
                             {gauges.map(gauge =>
-                                this.renderGauge(gauge.value, gauge.label, gauge.color, size, fontSize),
+                                this.renderGauge(gauge.value, gauge.label, gauge.color, size, fontSize, gauge.hint),
                             )}
                         </div>
                         {this.renderValues(quota, fontSize)}

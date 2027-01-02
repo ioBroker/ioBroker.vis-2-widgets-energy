@@ -36,6 +36,7 @@ Nur Live-Werte. Für das Symbol genügt der Ladezustand; Leistung und Kapazität
 | Einheit der Leistung        | Üblicherweise `W` oder `kW`                                                  |
 | Kapazität                   | Nutzbare Kapazität als feste Zahl                                            |
 | Kapazität-OID               | …oder aus einem Datenpunkt, falls der Wechselrichter sie meldet. Hat Vorrang. |
+| Reserve (%)                 | Ladezustand, bei dem der Wechselrichter das Entladen beendet. Die Restzeit zählt bis dahin, und statt „Leer in“ steht „Reserve in“ |
 | Einheit der Kapazität       | Üblicherweise `kWh`                                                          |
 
 ### Farben
@@ -51,7 +52,7 @@ Nur Live-Werte. Für das Symbol genügt der Ladezustand; Leistung und Kapazität
 
 ```
 Laden:    (100 % − SoC) × Kapazität / |Leistung|
-Entladen:          SoC  × Kapazität / |Leistung|
+Entladen: (SoC − Reserve) × Kapazität / |Leistung|
 ```
 
 Die Kapazität ist eine Energie (kWh) und die Leistung eine Leistung (W oder kW) — beide müssen also

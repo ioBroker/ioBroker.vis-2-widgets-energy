@@ -10,6 +10,21 @@ This widget set consists of the following widgets:
 - Energy distribution
 ![Energy distribution](img/distribution.png)
 
+- Energy flow from solar, battery and grid through the house to the consumers, for this moment or for a period
+![Energy flow](img/energyFlow.png)
+
+- Where the energy goes, as bands from the sources to the consumers
+![Where the energy goes](img/energySankey.png)
+
+- Energy totals: amount and costs of every source
+![Energy totals](img/energyTable.png)
+
+- Value tile with a second line and a bar
+![Value tile](img/valueTile.png)
+
+- Power of several devices over the day
+![Power over the day](img/powerChart.png)
+
 - Energy consumption comparison
 ![Energy comparison](img/comparison.png)
  
@@ -58,6 +73,15 @@ adapter.
 * (@GermanBluefox) Consumption widget: weekdays and months are shown in the language of vis-2
 * (@GermanBluefox) Consumption widget: no white flash while the data is being read, and the unit above the y-axis is no longer cut off without the legend
 * (@GermanBluefox) Consumption widget: added the corner radius of the bars. Existing bars stay square until it is set
+* (@GermanBluefox) New widget "Energy flow": solar, battery and grid around the house with the consumers behind it, for the power of this moment or for a day, week, month or year
+* (@GermanBluefox) New widget "Where the energy goes": bands from the sources to the house and on to the consumers
+* (@GermanBluefox) New widget "Energy totals": a table with the amount and the costs of every source
+* (@GermanBluefox) New widget "Value tile": one value with a second line and a bar
+* (@GermanBluefox) New widget "Power over the day": the power of several devices in one chart
+* (@GermanBluefox) Consumption comparison widget: added the type "List with bars", the rest that no device measured and the sum from the history
+* (@GermanBluefox) Self-sufficiency widget: follows the selected period if the data points are meters, and can explain its numbers
+* (@GermanBluefox) Interval selector widget: added a modern look that fits a dark theme, and the date in words
+* (@GermanBluefox) Battery widget: added the reserve at which the inverter stops discharging
 
 ### 3.0.3 (2026-10-26)
 * (@GermanBluefox) Distribution widget: feed-in reported by a separate power line return OID now shows the moving dot from home to the grid and the green circle, like a negative power line value does (#227)

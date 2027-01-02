@@ -1,14 +1,18 @@
 # Energy widgets for vis-2
 
-Eight widgets for energy dashboards: an animated energy flow diagram, three charts over history and live values,
-a period selector the charts follow, two gauges for self-sufficiency, a battery storage display and an hourly
-exchange price chart.
+Thirteen widgets for energy dashboards: the energy flow as a drawing, charts over history and live values, a period
+selector the others follow, totals and costs, self-sufficiency, battery storage and the hourly exchange prices.
 
 | Widget                                              | What it is for                                                      |
 | --------------------------------------------------- | ------------------------------------------------------------------- |
 | [Distribution](distribution.md)                      | Animated flow diagram: grid, PV, wallbox, heat pump around the house |
+| [Energy flow](energy-flow.md)                        | Solar, grid, battery, house and the consumers behind it, now or for a period |
+| [Where the energy goes](energy-sankey.md)            | Bands from the sources through the house to the consumers            |
+| [Energy totals](energy-table.md)                     | Table with the amount and the costs of every source                  |
+| [Value tile](value-tile.md)                          | One value with a second line and a bar                               |
+| [Power over the day](power-chart.md)                 | The power of several devices over the day                            |
 | [Consumption](consumption.md)                        | Bar/line chart of one period, read from a history instance           |
-| [Consumption comparison](consumption-comparison.md)  | Bar or pie chart that compares live values of several devices        |
+| [Consumption comparison](consumption-comparison.md)  | Several devices as bars, pie or list                                 |
 | [Interval selector](interval-selector.md)            | Day / week / month / year picker the other widgets follow            |
 | [Self-sufficiency](self-sufficiency.md)              | Two ring gauges: self-sufficiency and self-consumption               |
 | [Battery storage](battery.md)                        | State of charge, charge/discharge power, remaining time              |
@@ -20,8 +24,9 @@ exchange price chart.
 - **A vis-2 that runs on React 19**, which is 2.20.1 and newer. This widget set is built with React 19, and the
   two have to match: a React 19 vis-2 skips widget sets that were built for React 18 (with a message in the
   log), and a React 18 vis-2 cannot render this one. Update vis-2 together with this adapter.
-- A **history instance** (`history`, `sql` or `influxdb`) only for [Consumption](consumption.md) and for
-  [Energy costs](energy-costs.md) in the mode "Sum from the history". Everything else works on live values.
+- A **history instance** (`history`, `sql` or `influxdb`) only for [Consumption](consumption.md), for
+  [Power over the day](power-chart.md) and for all widgets in the mode "Sum from the history". Everything else works on
+  live values.
   The instance used is the default history instance of the system settings.
 
 ## Concepts that come back in several widgets
@@ -42,14 +47,21 @@ widgets treat that as "not configured", so a half-filled configuration does not 
 
 ### The period
 
-[Consumption](consumption.md) and [Energy costs](energy-costs.md) need a period. There are three ways to give
-them one, and they are tried in this order:
+[Consumption](consumption.md) and all widgets set to "Sum from the history" need a period. There are three ways to
+give them one, and they are tried in this order:
 
 1. **A widget** — select an [Interval selector](interval-selector.md) in the attribute *Widget for time interval
    selection*. This is the usual case, and several charts can follow the same selector.
 2. **Two object IDs** — *Start OID* holds the beginning as a timestamp, *Interval OID* one of `day`, `week`,
    `month`, `year`. Useful when a script decides the period.
 3. **Nothing** — the widget then follows the period of the whole view, which vis-2 keeps for all widgets in it.
+
+### Sum from the history
+
+In this mode a widget needs **meter readings**: data points that only grow and that are logged. It shows what was added
+in the period. That way the same page can show a day, a month or a year without data points of their own for it. Several
+widgets with the same meters read them only once. The running period is read again every five minutes, and earlier if a
+meter changes.
 
 ### Without frame
 

@@ -36,6 +36,7 @@ Live values only. The state of charge is enough for the symbol; power and capaci
 | Power unit                   | Usually `W` or `kW`                                                            |
 | Capacity                     | Usable capacity as a fixed number                                              |
 | Capacity OID                 | …or from a data point, if the inverter reports it. It wins over the number.     |
+| Reserve (%)                  | State of charge at which the inverter stops discharging. The remaining time counts down to it, and "Empty in" becomes "Reserve in" |
 | Capacity unit                | Usually `kWh`                                                                  |
 
 ### Colors
@@ -51,7 +52,7 @@ Live values only. The state of charge is enough for the symbol; power and capaci
 
 ```
 charging:    (100 % − SoC) × capacity / |power|
-discharging:          SoC  × capacity / |power|
+discharging: (SoC − reserve) × capacity / |power|
 ```
 
 The capacity is an energy (kWh) and the power a power (W or kW), so the two have to meet: a *Power unit* of

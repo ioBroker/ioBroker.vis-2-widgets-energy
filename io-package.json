@@ -148,7 +148,12 @@
           "SelfSufficiency",
           "Battery",
           "EnergyCosts",
-          "DynamicPrice"
+          "DynamicPrice",
+          "EnergyFlow",
+          "EnergySankey",
+          "EnergyTable",
+          "ValueTile",
+          "PowerChart"
         ]
       }
     },

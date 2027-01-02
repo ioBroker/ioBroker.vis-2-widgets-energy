@@ -38,6 +38,7 @@ interface BatteryRxData extends VisRxData {
     capacity: number | string;
     'capacity-oid': string;
     capacityUnit: string;
+    reserve: number | string;
 }
 
 /** Everything the widget shows, already normalized */
@@ -239,6 +240,15 @@ class Battery extends Generic<BatteryRxData, BatteryState> {
                             tooltip: 'capacity_oid_tooltip',
                         },
                         {
+                            name: 'reserve',
+                            label: 'battery_reserve',
+                            type: 'slider',
+                            min: 0,
+                            max: 50,
+                            default: 0,
+                            tooltip: 'battery_reserve_tooltip',
+                        },
+                        {
                             name: 'capacityUnit',
                             label: 'capacity_unit',
                             default: 'kWh',
@@ -399,6 +409,11 @@ class Battery extends Generic<BatteryRxData, BatteryState> {
         return this.state.rxData.highColor || '#43a047';
     }
 
+    /** State of charge in percent below which the battery delivers nothing */
+    getReserve(): number {
+        return Math.min(Math.max(parseFloat(this.state.rxData.reserve as string) || 0, 0), 100);
+    }
+
     /**
      * How long the battery still charges or discharges at the current power
      *
@@ -418,7 +433,11 @@ class Battery extends Generic<BatteryRxData, BatteryState> {
             return null;
         }
 
-        const share = power > 0 ? (100 - soc) / 100 : soc / 100;
+        // The inverter keeps a reserve back, so the battery is "empty" when this is reached
+        const share = power > 0 ? (100 - soc) / 100 : (soc - this.getReserve()) / 100;
+        if (share <= 0) {
+            return null;
+        }
         const hours = (capacity * share) / Math.abs(powerInCapacityUnit);
 
         return formatDuration(hours);
@@ -537,7 +556,13 @@ class Battery extends Generic<BatteryRxData, BatteryState> {
                             ) : null}
                             {remaining ? (
                                 <div style={{ ...styles.line, fontSize: fontSize * 0.7 }}>
-                                    {`${Generic.t(values.power && values.power > 0 ? 'until_full' : 'until_empty')} ${remaining}`}
+                                    {`${Generic.t(
+                                        values.power && values.power > 0
+                                            ? 'until_full'
+                                            : this.getReserve()
+                                              ? 'until_reserve'
+                                              : 'until_empty',
+                                    )} ${remaining}`}
                                 </div>
                             ) : null}
                             {values.capacity && values.soc !== null ? (

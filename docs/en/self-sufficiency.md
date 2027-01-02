@@ -24,7 +24,7 @@ for example).
 
 ## Requirements
 
-Live values only. At minimum the production and the grid; the house consumption then follows from the balance.
+Live values, or logged meter readings for a period. At minimum the production and the grid; the house consumption then follows from the balance.
 
 All data points have to be in the same unit: do not mix a PV inverter in W with a meter in kW. Use the
 **multiplier** next to each object ID to bring them together.
@@ -36,7 +36,9 @@ All data points have to be in the same unit: do not mix a PV inverter in W with 
 | Field                   | Meaning                                                                    |
 | ----------------------- | --------------------------------------------------------------------------- |
 | Without frame / Name    | Card and title                                                               |
+| Where the energy comes from | *Value of the data point*, or *Sum from the history* for meter readings over the [selected period](README.md#the-period) |
 | Show                    | Both rings, only self-sufficiency or only self-consumption                   |
+| Show explanations       | A sentence under each ring that says what the number means                   |
 | Show values             | Lists production, house consumption, grid import and export under the rings  |
 | Unit                    | Written after those listed values, e.g. `W` or `kWh`                         |
 | Decimals                | Decimals of the percentages and of the listed values                         |

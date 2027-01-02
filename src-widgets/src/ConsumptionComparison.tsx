@@ -2,13 +2,16 @@ import React from 'react';
 import { Box, type SxProps } from '@mui/material';
 
 import ReactEchartsCore from 'echarts-for-react';
-import type { RxRenderWidgetProps, RxWidgetInfo, VisRxData, VisRxWidgetState, WidgetData } from '@iobroker/types-vis-2';
+import type { RxRenderWidgetProps, RxWidgetInfo, WidgetData } from '@iobroker/types-vis-2';
 
+import { formatValue } from './Format';
 import Generic from './Generic';
+import { COLORS, getLook } from './Look';
+import PeriodWidget, { type PeriodRxData, type PeriodState } from './PeriodWidget';
 import { cleanOid, formatNumber, toNumber } from './Utils';
 import { SizeWatcher } from './SizeWatcher';
 
-interface ConsumptionComparisonState extends VisRxWidgetState {
+interface ConsumptionComparisonState extends PeriodState {
     units?: string[];
     chartHeight?: number;
 }
@@ -31,9 +34,47 @@ const styles: Record<string, SxProps> = {
     },
 };
 
-interface ConsumptionComparisonRxData extends VisRxData {
+const listStyles: Record<string, React.CSSProperties> = {
+    list: {
+        width: '100%',
+        height: '100%',
+        flex: 1,
+        minHeight: 0,
+        display: 'grid',
+        // The names and the values get the room they need, the bars what is left
+        gridTemplateColumns: 'fit-content(45%) minmax(0, 1fr) auto',
+        gridAutoRows: 'minmax(1.5em, 1fr)',
+        alignItems: 'center',
+        columnGap: 12,
+        overflow: 'auto',
+        fontVariantNumeric: 'tabular-nums',
+        textAlign: 'left',
+        transition: 'opacity 0.3s',
+    },
+    name: {
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        whiteSpace: 'nowrap',
+    },
+    bar: {
+        height: 12,
+        minWidth: 3,
+        borderRadius: '0 4px 4px 0',
+    },
+    value: {
+        textAlign: 'right',
+        whiteSpace: 'nowrap',
+        fontWeight: 500,
+    },
+};
+
+interface ConsumptionComparisonRxData extends PeriodRxData {
     noCard: boolean;
-    type: 'bar' | 'pie';
+    type: 'bar' | 'pie' | 'list';
+    fontSize: number;
+    'total-oid': string;
+    totalFactor: string | number;
+    restName: string;
     orientation: 'horizontal' | 'vertical';
     sort: 'none' | 'asc' | 'desc';
     showValues: boolean;
@@ -67,7 +108,7 @@ interface ComparisonItem {
     unit: string;
 }
 
-class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, ConsumptionComparisonState> {
+class ConsumptionComparison extends PeriodWidget<ConsumptionComparisonRxData, ConsumptionComparisonState> {
     private readonly refCardContent: React.RefObject<HTMLDivElement | null> = React.createRef();
 
     private readonly sizeWatcher = new SizeWatcher((_width, height) => {
@@ -107,9 +148,11 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
                             options: [
                                 { value: 'bar', label: 'bar' },
                                 { value: 'pie', label: 'pie' },
+                                { value: 'list', label: 'list' },
                             ],
                             default: 'bar',
                         },
+                        PeriodWidget.getSourceField(),
                         {
                             name: 'devicesCount',
                             type: 'number',
@@ -254,6 +297,48 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
                     ],
                 },
                 {
+                    name: 'list',
+                    label: 'list',
+                    hidden: 'data.type !== "list"',
+                    fields: [
+                        {
+                            name: 'fontSize',
+                            label: 'font_size',
+                            type: 'slider',
+                            min: 8,
+                            max: 40,
+                            default: 14,
+                            tooltip: 'font_size_tooltip',
+                        },
+                    ],
+                },
+                {
+                    name: 'rest',
+                    label: 'rest',
+                    fields: [
+                        {
+                            name: 'total-oid',
+                            label: 'total_oid',
+                            type: 'id',
+                            tooltip: 'total_oid_tooltip',
+                        },
+                        {
+                            name: 'totalFactor',
+                            label: 'factor',
+                            type: 'number',
+                            default: 1,
+                            tooltip: 'factor_tooltip',
+                            hidden: (data: WidgetData) => !cleanOid(data['total-oid']),
+                        },
+                        {
+                            name: 'restName',
+                            label: 'rest_name',
+                            tooltip: 'rest_name_tooltip',
+                            hidden: (data: WidgetData) => !cleanOid(data['total-oid']),
+                        },
+                    ],
+                },
+                {
                     name: 'devices',
                     label: 'level',
                     indexFrom: 1,
@@ -308,6 +393,7 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
                         },
                     ],
                 },
+                PeriodWidget.getPeriodGroup(),
             ],
             visDefaultStyle: {
                 width: 320,
@@ -367,8 +453,17 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
         super.componentWillUnmount();
     }
 
-    onRxDataChanged(): void {
+    onRxDataChanged(prevRxData: any): void {
+        super.onRxDataChanged(prevRxData);
         void this.propertiesUpdate();
+    }
+
+    getCounters(): string[] {
+        const ids = [cleanOid(this.state.rxData['total-oid'])];
+        for (let i = 1; i <= this.state.rxData.devicesCount; i++) {
+            ids.push(cleanOid(this.state.rxData[`oid${i}`]));
+        }
+        return ids;
     }
 
     /**
@@ -382,16 +477,18 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
      */
     getItems(): ComparisonItem[] {
         const decimals = this.state.rxData.decimals ?? 2;
+        const round = (value: number): number => Math.round(value * 10 ** decimals) / 10 ** decimals;
         const items: ComparisonItem[] = [];
+        let known = 0;
 
         for (let i = 1; i <= this.state.rxData.devicesCount; i++) {
             const factor = parseFloat(this.state.rxData[`factor${i}`] as string) || 1;
-            const raw = toNumber(this.state.values[`${cleanOid(this.state.rxData[`oid${i}`])}.val`]) ?? 0;
-            const rounded = Math.round(raw * factor * 10 ** decimals) / 10 ** decimals;
+            const value = this.readEnergy(this.state.rxData[`oid${i}`], factor) ?? 0;
+            known += Math.max(value, 0);
 
             items.push({
                 name: this.state.rxData[`name${i}`] || cleanOid(this.state.rxData[`oid${i}`]) || `#${i}`,
-                value: rounded,
+                value: round(value),
                 color: this.state.rxData[`color${i}`] || undefined,
                 unit: this.state.units?.[i] || '',
             });
@@ -402,6 +499,16 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
             items.sort((a, b) => a.value - b.value);
         } else if (sort === 'desc') {
             items.sort((a, b) => b.value - a.value);
+        }
+
+        // What nobody measured stands at the end, however much it is
+        const total = this.readEnergy(this.state.rxData['total-oid'], this.state.rxData.totalFactor);
+        if (total !== null) {
+            items.push({
+                name: this.state.rxData.restName || Generic.t('rest'),
+                value: round(Math.max(total - known, 0)),
+                unit: items.find(item => item.unit)?.unit || '',
+            });
         }
 
         return items;
@@ -548,8 +655,56 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
         };
     }
 
+    /**
+     * Names, bars and values in three columns, without an axis
+     *
+     * @param items - the devices
+     */
+    renderList(items: ComparisonItem[]): React.JSX.Element {
+        const look = getLook(this.props.context.theme, this.props.context.themeType === 'dark');
+        const largest = Math.max(...items.map(item => item.value), 0);
+
+        return (
+            <div
+                style={{
+                    ...listStyles.list,
+                    fontSize: Number(this.state.rxData.fontSize) || 14,
+                    color: look.text,
+                    opacity: this.isOutdated() ? 0.45 : 1,
+                }}
+            >
+                {items.map((item, i) => (
+                    <React.Fragment key={i}>
+                        <span
+                            style={{ ...listStyles.name, color: look.secondary }}
+                            title={item.name}
+                        >
+                            {item.name}
+                        </span>
+                        <span
+                            style={{
+                                ...listStyles.bar,
+                                width: `${largest ? (Math.max(item.value, 0) / largest) * 100 : 0}%`,
+                                background: item.color || COLORS.consumer,
+                                transition: this.state.rxData.noAnimation ? undefined : 'width 0.5s',
+                            }}
+                        />
+                        <span style={listStyles.value}>
+                            {formatValue(item.value, item.unit, this.state.rxData.decimals ?? 2)}
+                        </span>
+                    </React.Fragment>
+                ))}
+            </div>
+        );
+    }
+
     renderWidgetBody(props: RxRenderWidgetProps): React.JSX.Element | React.JSX.Element[] | null {
         super.renderWidgetBody(props);
+
+        if (this.state.rxData.type === 'list') {
+            const list = this.renderList(this.getItems());
+            return this.state.rxData.noCard || props.widget.usedInWidget ? list : this.wrapContent(list);
+        }
 
         if (!this.refCardContent.current) {
             setTimeout(() => this.sizeWatcher.observe(this.refCardContent.current), 50);
@@ -563,6 +718,7 @@ class ConsumptionComparison extends Generic<ConsumptionComparisonRxData, Consump
             <Box
                 ref={this.refCardContent}
                 sx={styles.cardContent}
+                style={{ opacity: this.isOutdated() ? 0.45 : 1 }}
             >
                 {size ? (
                     <ReactEchartsCore

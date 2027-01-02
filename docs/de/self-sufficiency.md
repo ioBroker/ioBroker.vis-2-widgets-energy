@@ -24,7 +24,7 @@ es zum Beispiel keine Erzeugung).
 
 ## Voraussetzungen
 
-Nur Live-Werte. Mindestens die Erzeugung und das Netz; der Hausverbrauch ergibt sich dann aus der Bilanz.
+Live-Werte, oder aufgezeichnete Zählerstände für einen Zeitraum. Mindestens die Erzeugung und das Netz; der Hausverbrauch ergibt sich dann aus der Bilanz.
 
 Alle Datenpunkte müssen dieselbe Einheit haben: mischen Sie keinen PV-Wechselrichter in W mit einem Zähler in
 kW. Verwenden Sie dafür den **Multiplikator** neben jeder Objekt-ID.
@@ -36,7 +36,9 @@ kW. Verwenden Sie dafür den **Multiplikator** neben jeder Objekt-ID.
 | Feld                      | Bedeutung                                                                   |
 | ------------------------- | ---------------------------------------------------------------------------- |
 | Ohne Rahmen / Name        | Karte und Titel                                                              |
+| Woher die Energiemenge kommt | *Wert des Datenpunkts*, oder *Summe aus der History* für Zählerstände über den [gewählten Zeitraum](README.md#der-zeitraum) |
 | Anzeigen                  | Beide Ringe, nur Autarkiegrad oder nur Eigenverbrauch                        |
+| Erklärungen anzeigen      | Ein Satz unter jedem Ring, der sagt, was die Zahl bedeutet                   |
 | Werte anzeigen            | Listet Erzeugung, Hausverbrauch, Netzbezug und Einspeisung unter den Ringen  |
 | Einheit                   | Hinter diesen aufgelisteten Werten, z. B. `W` oder `kWh`                     |
 | Nachkommastellen          | Nachkommastellen der Prozentwerte und der aufgelisteten Werte                |

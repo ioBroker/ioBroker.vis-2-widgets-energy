@@ -116,9 +116,9 @@ function needsBorders(borders: number[], request: SeriesRequest): boolean {
  * Read one object ID as a series of buckets over a period
  *
  * @param request - what to read and how to split it
- * @returns One point per bucket, always exactly one less than there are borders
+ * @returns One point per bucket, always exactly one less than there are borders, and whether there was any data at all
  */
-export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]> {
+async function readBuckets(request: SeriesRequest): Promise<{ series: HistoryPoint[]; found: boolean }> {
     const edges = request.borders;
     const steps = edges.length - 1;
     const periodStart = edges[0];
@@ -182,7 +182,7 @@ export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]
             }
         }
 
-        return result;
+        return { series: result, found: !!history.length };
     }
 
     const result: HistoryPoint[] = [];
@@ -194,7 +194,17 @@ export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]
         result.push({ ts: edges[i], val: sample ? ((sample.val as number) ?? 0) : 0 });
     }
 
-    return result;
+    return { series: result, found: !!history.length };
+}
+
+/**
+ * Read one object ID as a series of buckets over a period
+ *
+ * @param request - what to read and how to split it
+ * @returns One point per bucket, always exactly one less than there are borders
+ */
+export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]> {
+    return (await readBuckets(request)).series;
 }
 
 /**
@@ -204,8 +214,8 @@ export async function readSeries(request: SeriesRequest): Promise<HistoryPoint[]
  * @returns The sum of all buckets, or null when nothing could be read
  */
 export async function readTotal(request: SeriesRequest): Promise<number | null> {
-    const series = await readSeries(request);
-    if (!series.length) {
+    const { series, found } = await readBuckets(request);
+    if (!found) {
         return null;
     }
     return series.reduce((sum, point) => sum + (Number.isFinite(point.val) ? point.val : 0), 0);
