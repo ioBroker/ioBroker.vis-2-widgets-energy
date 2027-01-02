@@ -1,9 +1,9 @@
 {
   "common": {
     "name": "vis-2-widgets-energy",
-    "version": "3.2.0",
+    "version": "3.2.1",
     "news": {
-      "NEXT": {
+      "3.2.1": {
         "en": "Updated the packages and the build of the widgets",
         "de": "Pakete und Build der Widgets aktualisiert",
         "ru": "Обновлены пакеты и сборка виджетов",
@@ -93,19 +93,6 @@
         "pl": "zaktualizowane pakiety",
         "uk": "оновлені пакети",
         "zh-cn": "更新软件包"
-      },
-      "1.0.0": {
-        "en": "Removed withStyles package",
-        "de": "MitStyles-Paket entfernt",
-        "ru": "Удаленный пакет со Стайлз",
-        "pt": "Removido com pacote Estilos",
-        "nl": "Verwijderd metStyles pakket",
-        "fr": "Enlever avec le paquetStyles",
-        "it": "Rimosso con pacchettoStyles",
-        "es": "Retire el paquete de estilos",
-        "pl": "Usunięty z pakietem Styles",
-        "uk": "Видаліть пакет \"Стиль\"",
-        "zh-cn": "用 Styles 软件包删除"
       }
     },
     "licenseInformation": {

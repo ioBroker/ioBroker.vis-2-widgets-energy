@@ -66,7 +66,7 @@ adapter.
 -->
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 3.2.1 (2027-01-02)
 * (@GermanBluefox) Updated the packages and the build of the widgets
 
 ### 3.2.0 (2027-01-02)
@@ -95,18 +95,6 @@ adapter.
 * (hombach) Fixed the widget integration test for `@iobroker/vis-2-widgets-testing` 2.x: `addWidget` now receives a numeric timeout instead of a boolean, which otherwise made the test fail immediately ("truems exceeded") and blocked the release from being published
 * (hombach) Distribution widget: the computed size is now clamped to zero so the circle radii derived from it never turn into invalid negative SVG `r` values at very small widget sizes
 * (hombach) updated dependencies
-
-### 3.0.1 (2026-10-16)
-* (@GermanBluefox) **BREAKING:** built with React 19 and MUI 9 - requires vis-2 2.20.1 or newer (React 19)
-* (@GermanBluefox) New widgets: self-sufficiency, battery storage, energy costs and dynamic electricity price
-* (@GermanBluefox) Tooltips for all configuration fields, a palette description for every widget and new documentation (docs/en, docs/de) with fresh screenshots
-* (@GermanBluefox) Distribution widget: animation done by the browser (much less CPU load); new options for line width, animation and raw values; fixed font size, Wh/kWh unit and house ring segments
-* (@GermanBluefox) Consumption widget: new chart types (line, area), legend, toolbox and decimals; fixed number of bars per month, missing last bar and bucket edges
-* (@GermanBluefox) Comparison widget: new options for sorting, decimals, vertical bars and value labels; fixed mixed-up units
-* (@GermanBluefox) Interval selector: configurable periods, "Now" button and date format
-* (@GermanBluefox) Layout fixes for large widgets; all charts follow the size of their container
-* (@GermanBluefox) Build: replaced adapter-react-v5 with gui-components, tasks.ts in TypeScript, federation manifest is shipped
-* (hombach) Fixed missing translation of "default radius size" (#527) and addressed repository checker findings (#526)
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
